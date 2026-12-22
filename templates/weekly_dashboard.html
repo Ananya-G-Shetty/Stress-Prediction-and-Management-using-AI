@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+
+{% block title %}Daily Stress Tracker - 7-Day Wellness Analytics{% endblock %}
+
+{% block content %}
+<div style="padding-top: 1rem;">
+    {% set tracker_view = 'weekly' %}
+    {% include "_daily_stress_tracker.html" %}
+</div>
+{% endblock %}

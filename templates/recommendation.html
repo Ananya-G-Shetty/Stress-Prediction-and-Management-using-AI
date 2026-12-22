@@ -1,0 +1,394 @@
+{% extends "base.html" %}
+{% from "_anime_brain.html" import anime_brain %}
+
+{% block title %}Ayurvedic Recommendations - Ayurvedic Stress Management{% endblock %}
+
+{% block content %}
+<section class="recommendation-page">
+    <div class="recommendation-container" data-bot-autoguide="true">
+        <!-- Header -->
+        <div class="recommendation-header">
+            <div style="margin-bottom: var(--spacing-md);">
+                {{ anime_brain(prediction.stress_level|lower, 'md', 'recBrain') }}
+            </div>
+            <h1>Ayurvedic Recommendations for {{ prediction.stress_level }} Stress</h1>
+            <p>Personalized guidance based on your stress prediction from {{ prediction.created_at.strftime('%B %d, %Y at %I:%M %p') }}</p>
+            {% if dosha_info %}
+            <p style="margin-top: 0.4rem;">
+                <span class="chart-badge">
+                    Predicted Dosha: <strong>{{ dosha_info.dosha }} ({{ dosha_info.element }})</strong>
+                    • Vata {{ dosha_info.scores.Vata }}% | Pitta {{ dosha_info.scores.Pitta }}% | Kapha {{ dosha_info.scores.Kapha }}%
+                    ({{ dosha_info.source }})
+                </span>
+            </p>
+            {% endif %}
+
+            <!-- Highlighted Colorful Download Report Banner -->
+            <div class="report-download-banner">
+                <div class="report-download-info">
+                    <span class="report-download-spark">✨ Complete Wellness Report</span>
+                    <p>Save your personalized improvements, Ayurvedic recipes, Yoga demo links, and Indian meal plan offline.</p>
+                </div>
+                <div class="report-download-actions">
+                    <a href="{{ url_for('prediction.download_report', prediction_id=prediction.id, diet='north_indian') }}"
+                       class="btn-download-highlight download-report-link">
+                        ⬇ Download Report
+                    </a>
+                    <button type="button" class="btn-print-highlight" onclick="window.print()">
+                        🖨 Save as PDF / Print
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Personalized Tips (Improvised Parameters with Numbers & Measurements) -->
+        {% if recommendations.personalized_tips %}
+        <div class="recommendation-section personalized-tips">
+            <div class="recommendation-section-header">
+                <div class="recommendation-section-icon">
+                    <img src="https://img.icons8.com/fluency/48/light-on.png" alt="Personalized">
+                </div>
+                <div>
+                    <h2 style="margin-bottom: 0.15rem;">Personalized Improvisations for You</h2>
+                    <p style="margin: 0; font-size: 0.9rem; color: var(--gray-600);">Specific lifestyle parameters to improve with exact current vs. target numbers</p>
+                </div>
+            </div>
+            <div class="recommendation-grid">
+                {% for tip in recommendations.personalized_tips %}
+                <div class="tip-card"
+                     data-bot-guide
+                     data-bot-speech="Personalized improvement for {{ tip.category }}: {% if tip.current and tip.target %}Currently {{ tip.current }}, target {{ tip.target }}. {% endif %}{{ tip.tip }}">
+                    <img src="{{ tip.icon }}" alt="{{ tip.category }}">
+                    <div style="flex: 1;">
+                        <div class="tip-category">{{ tip.category }}</div>
+                        {% if tip.current and tip.target %}
+                        <div class="tip-metrics">
+                            <span class="tip-current">Now: {{ tip.current }}</span>
+                            <span>→</span>
+                            <span class="tip-target">Target: {{ tip.target }}</span>
+                            {% if tip.delta %}
+                            <span class="tip-delta">{{ tip.delta }}</span>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                        <p style="margin-bottom: 0; font-size: 0.92rem; color: var(--gray-700);">{{ tip.tip }}</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+        
+        <!-- Ayurvedic Herbs, Real Products & Recipes -->
+        {% if recommendations.ayurvedic_herbs %}
+        <div class="recommendation-section">
+            <div class="recommendation-section-header">
+                <div class="recommendation-section-icon">
+                    <img src="https://img.icons8.com/fluency/48/leaf.png" alt="Herbs">
+                </div>
+                <div>
+                    <h2 style="margin-bottom: 0.15rem;">Ayurvedic Herbs, Real Products &amp; Recipes</h2>
+                    <p style="margin: 0; font-size: 0.9rem; color: var(--gray-600);">Measured dosages, trusted Indian Ayurvedic products, and preparation recipes</p>
+                </div>
+            </div>
+            <div class="recommendation-grid">
+                {% for herb in recommendations.ayurvedic_herbs %}
+                <div class="recommendation-card"
+                     data-bot-guide
+                     data-bot-speech="Ayurvedic herb: {{ herb.name }}. {{ herb.description }} Dosage: {{ herb.dosage }}.{% if herb.recipe %} {{ herb.recipe }}{% endif %}">
+                    <div class="recommendation-card-header">
+                        <div class="recommendation-card-icon">
+                            <img src="{{ herb.icon }}" alt="{{ herb.name }}">
+                        </div>
+                        <h4>{{ herb.name }}</h4>
+                    </div>
+                    <p>{{ herb.description }}</p>
+                    <span class="dosage">Dosage: {{ herb.dosage }}</span>
+
+                    {% if herb.products or herb.recipe %}
+                    <div class="herb-details-box">
+                        {% if herb.products %}
+                        <div>
+                            <div class="herb-products-title">Real Ayurvedic Products</div>
+                            <ul class="herb-products-list">
+                                {% for prod in herb.products %}
+                                <li>{{ prod }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        {% endif %}
+                        {% if herb.recipe %}
+                        <div class="herb-recipe-box">
+                            <div class="herb-recipe-title">How to Prepare &amp; Consume</div>
+                            {{ herb.recipe }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+        
+        <!-- Lifestyle Changes -->
+        {% if recommendations.lifestyle_changes %}
+        <div class="recommendation-section">
+            <div class="recommendation-section-header">
+                <div class="recommendation-section-icon">
+                    <img src="https://img.icons8.com/fluency/48/sunrise.png" alt="Lifestyle">
+                </div>
+                <h2>Lifestyle Modifications</h2>
+            </div>
+            <div class="recommendation-grid">
+                {% for change in recommendations.lifestyle_changes %}
+                <div class="recommendation-card"
+                     data-bot-guide
+                     data-bot-speech="Lifestyle recommendation: {{ change.title }}. {{ change.description }}">
+                    <div class="recommendation-card-header">
+                        <div class="recommendation-card-icon">
+                            <img src="{{ change.icon }}" alt="{{ change.title }}">
+                        </div>
+                        <h4>{{ change.title }}</h4>
+                    </div>
+                    <p>{{ change.description }}</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+        
+        <!-- Yoga Practices with Demo Videos -->
+        {% if recommendations.yoga_practices %}
+        <div class="recommendation-section">
+            <div class="recommendation-section-header">
+                <div class="recommendation-section-icon">
+                    <img src="https://img.icons8.com/color/48/yoga.png" alt="Yoga">
+                </div>
+                <div>
+                    <h2 style="margin-bottom: 0.15rem;">Yogasana &amp; Pranayama Demo Practices</h2>
+                    <p style="margin: 0; font-size: 0.9rem; color: var(--gray-600);">Exact hold times, breath counts, and attached video demonstrations</p>
+                </div>
+            </div>
+            <div class="recommendation-grid">
+                {% for yoga in recommendations.yoga_practices %}
+                <div class="recommendation-card"
+                     data-bot-guide
+                     data-bot-speech="Yoga practice: {{ yoga.name }}. {{ yoga.description }} Duration: {{ yoga.duration }}.">
+                    <div class="recommendation-card-header">
+                        <div class="recommendation-card-icon">
+                            <img src="{{ yoga.icon }}" alt="{{ yoga.name }}">
+                        </div>
+                        <h4>{{ yoga.name }}</h4>
+                    </div>
+                    <p>{{ yoga.description }}</p>
+                    <span class="dosage">{{ yoga.duration }}</span>
+                    {% if yoga.video_id %}
+                    <div class="yoga-video-wrap">
+                        <iframe
+                            src="https://www.youtube.com/embed/{{ yoga.video_id }}?rel=0"
+                            title="{{ yoga.video_title or yoga.name }}"
+                            loading="lazy"
+                            referrerpolicy="strict-origin-when-cross-origin"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                            allowfullscreen>
+                        </iframe>
+                    </div>
+                    <a href="{{ yoga.video_url }}" target="_blank" rel="noopener noreferrer" class="yoga-video-link">
+                        ▶ Watch Demo on YouTube: {{ yoga.video_title or yoga.name }}
+                    </a>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+        
+        <!-- Dietary Tips (North Indian / South Indian Toggle) -->
+        {% if recommendations.dietary_tips %}
+        <div class="recommendation-section">
+            <div class="recommendation-section-header section-header-spread">
+                <div class="section-header-title-group">
+                    <div class="recommendation-section-icon">
+                        <img src="https://img.icons8.com/fluency/48/vegetarian-food.png" alt="Diet">
+                    </div>
+                    <div>
+                        <h2 style="margin-bottom: 0.15rem;">Indian Dietary Recommendations</h2>
+                        <p style="margin: 0; font-size: 0.9rem; color: var(--gray-600);">Switch between North Indian &amp; South Indian measured meal plans</p>
+                    </div>
+                </div>
+                <div class="diet-toggle-group" role="tablist" aria-label="Choose Indian Cuisine Style">
+                    <button type="button" class="diet-toggle-btn active" data-diet="north_indian" aria-selected="true">North Indian</button>
+                    <button type="button" class="diet-toggle-btn" data-diet="south_indian" aria-selected="false">South Indian</button>
+                </div>
+            </div>
+
+            {% if recommendations.dietary_tips is mapping %}
+            <div class="recommendation-grid diet-panel active" id="diet-panel-north_indian">
+                {% for diet in recommendations.dietary_tips.north_indian %}
+                <div class="recommendation-card"
+                     data-bot-guide
+                     data-bot-speech="North Indian {{ diet.tip }}: {% if diet.foods %}{{ diet.foods | join('. ') }}{% else %}{{ diet.description }}{% endif %}">
+                    <div class="recommendation-card-header">
+                        <div class="recommendation-card-icon">
+                            <img src="{{ diet.icon }}" alt="{{ diet.tip }}">
+                        </div>
+                        <h4>{{ diet.tip }}</h4>
+                    </div>
+                    {% if diet.foods %}
+                    <ul class="diet-food-list">
+                        {% for food in diet.foods %}
+                        <li>{{ food }}</li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                    <p>{{ diet.description }}</p>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            <div class="recommendation-grid diet-panel" id="diet-panel-south_indian">
+                {% for diet in recommendations.dietary_tips.south_indian %}
+                <div class="recommendation-card"
+                     data-bot-guide
+                     data-bot-speech="South Indian {{ diet.tip }}: {% if diet.foods %}{{ diet.foods | join('. ') }}{% else %}{{ diet.description }}{% endif %}">
+                    <div class="recommendation-card-header">
+                        <div class="recommendation-card-icon">
+                            <img src="{{ diet.icon }}" alt="{{ diet.tip }}">
+                        </div>
+                        <h4>{{ diet.tip }}</h4>
+                    </div>
+                    {% if diet.foods %}
+                    <ul class="diet-food-list">
+                        {% for food in diet.foods %}
+                        <li>{{ food }}</li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                    <p>{{ diet.description }}</p>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+        
+        <!-- Meditation Techniques -->
+        {% if recommendations.meditation_techniques %}
+        <div class="recommendation-section">
+            <div class="recommendation-section-header">
+                <div class="recommendation-section-icon">
+                    <img src="https://img.icons8.com/fluency/48/meditation-guru.png" alt="Meditation">
+                </div>
+                <h2>Meditation & Relaxation</h2>
+            </div>
+            <div class="recommendation-grid">
+                {% for meditation in recommendations.meditation_techniques %}
+                <div class="recommendation-card"
+                     data-bot-guide
+                     data-bot-speech="Meditation technique: {{ meditation.technique }}. {{ meditation.description }} Duration: {{ meditation.duration }}.">
+                    <div class="recommendation-card-header">
+                        <div class="recommendation-card-icon">
+                            <img src="{{ meditation.icon }}" alt="{{ meditation.technique }}">
+                        </div>
+                        <h4>{{ meditation.technique }}</h4>
+                    </div>
+                    <p>{{ meditation.description }}</p>
+                    <span class="dosage">{{ meditation.duration }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+        
+        <!-- Daily Routine -->
+        {% if recommendations.daily_routine %}
+        <div class="recommendation-section">
+            <div class="recommendation-section-header">
+                <div class="recommendation-section-icon">
+                    <img src="https://img.icons8.com/fluency/48/calendar.png" alt="Routine">
+                </div>
+                <h2>Recommended Daily Routine (Dinacharya)</h2>
+            </div>
+            <div class="routine-timeline">
+                {% for item in recommendations.daily_routine %}
+                <div class="routine-item"
+                     data-bot-guide
+                     data-bot-speech="Daily routine at {{ item.time }}: {{ item.activity }}.">
+                    <span class="routine-time">{{ item.time }}</span>
+                    <div class="routine-activity">
+                        <img src="{{ item.icon }}" alt="">
+                        {{ item.activity }}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+        
+        <!-- Action Buttons -->
+        <div style="text-align: center; margin-top: var(--spacing-2xl); display: flex; justify-content: center; gap: var(--spacing-md); flex-wrap: wrap;">
+            <a href="{{ url_for('prediction.download_report', prediction_id=prediction.id, diet='north_indian') }}"
+               class="btn-download-highlight download-report-link">
+                ⬇ Download Report
+            </a>
+            <button type="button" class="btn-print-highlight" onclick="window.print()">
+                🖨 Save as PDF / Print
+            </button>
+            <a href="{{ url_for('prediction.predict') }}" class="btn btn-primary btn-lg">
+                <img src="https://img.icons8.com/fluency/48/brain.png" alt="" style="width: 24px; height: 24px;">
+                New Prediction
+            </a>
+            <a href="{{ url_for('prediction.history') }}" class="btn btn-outline btn-lg">
+                <img src="https://img.icons8.com/fluency/48/time-machine.png" alt="" style="width: 24px; height: 24px;">
+                View History
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    (function initDietToggle() {
+        const buttons = document.querySelectorAll('.diet-toggle-btn');
+        const panels = {
+            north_indian: document.getElementById('diet-panel-north_indian'),
+            south_indian: document.getElementById('diet-panel-south_indian')
+        };
+        if (!buttons.length || !panels.north_indian || !panels.south_indian) return;
+
+        const downloadLinks = document.querySelectorAll('.download-report-link');
+        const baseDownloadUrl = "{{ url_for('prediction.download_report', prediction_id=prediction.id) }}";
+
+        function setCuisine(style) {
+            buttons.forEach(btn => {
+                const isActive = btn.getAttribute('data-diet') === style;
+                btn.classList.toggle('active', isActive);
+                btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+            });
+            Object.keys(panels).forEach(key => {
+                panels[key].classList.toggle('active', key === style);
+            });
+            downloadLinks.forEach(link => {
+                link.setAttribute('href', `${baseDownloadUrl}?diet=${encodeURIComponent(style)}`);
+            });
+            try {
+                localStorage.setItem('ayurveda_diet_style', style);
+            } catch (e) {}
+        }
+
+        buttons.forEach(btn => {
+            btn.addEventListener('click', () => setCuisine(btn.getAttribute('data-diet')));
+        });
+
+        try {
+            const saved = localStorage.getItem('ayurveda_diet_style');
+            if (saved && panels[saved]) {
+                setCuisine(saved);
+            }
+        } catch (e) {}
+    })();
+</script>
+{% endblock %}

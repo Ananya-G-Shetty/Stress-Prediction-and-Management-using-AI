@@ -1,0 +1,142 @@
+{% macro anime_brain(mood='calm', size='md', id_prefix='brain') %}
+{# mood: 'high' | 'medium' | 'low' | 'calm' #}
+<div class="anime-brain-stage anime-mood-{{ mood }} anime-size-{{ size }}" {% if id_prefix %}id="{{ id_prefix }}"{% endif %}>
+    <div class="anime-aura-ring ring-outer"></div>
+    <div class="anime-aura-ring ring-inner"></div>
+
+    <!-- Floating Anime Stress / Zen Particles -->
+    <span class="anime-particle p-1" aria-hidden="true">
+        {% if mood == 'high' %}⚡{% elif mood == 'medium' %}💭{% else %}✨{% endif %}
+    </span>
+    <span class="anime-particle p-2" aria-hidden="true">
+        {% if mood == 'high' %}💢{% elif mood == 'medium' %}💧{% else %}🪷{% endif %}
+    </span>
+    <span class="anime-particle p-3" aria-hidden="true">
+        {% if mood == 'high' %}🔥{% elif mood == 'medium' %}⏳{% else %}🌿{% endif %}
+    </span>
+    <span class="anime-particle p-4" aria-hidden="true">
+        {% if mood == 'high' %}💧{% elif mood == 'medium' %}✨{% else %}💫{% endif %}
+    </span>
+
+    <svg class="anime-brain-svg" viewBox="0 0 220 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Animated anime brain mascot ({{ mood }} stress)">
+        <defs>
+            <radialGradient id="{{ id_prefix }}-grad-high" cx="45%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#FFB4A2"/>
+                <stop offset="55%" stop-color="#FF758F"/>
+                <stop offset="100%" stop-color="#E63946"/>
+            </radialGradient>
+            <radialGradient id="{{ id_prefix }}-grad-medium" cx="45%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#FFE5B4"/>
+                <stop offset="55%" stop-color="#FFB74D"/>
+                <stop offset="100%" stop-color="#F57C00"/>
+            </radialGradient>
+            <radialGradient id="{{ id_prefix }}-grad-low" cx="45%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#FFF0F5"/>
+                <stop offset="55%" stop-color="#F8BBD0"/>
+                <stop offset="100%" stop-color="#EC709B"/>
+            </radialGradient>
+            <linearGradient id="{{ id_prefix }}-lotus" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#FFE082"/>
+                <stop offset="100%" stop-color="#C9A227"/>
+            </linearGradient>
+        </defs>
+
+        <!-- Ground Shadow -->
+        <ellipse class="anime-shadow" cx="110" cy="188" rx="52" ry="10" fill="rgba(0,0,0,0.16)"/>
+
+        <!-- Lotus Cushion Base (for low / calm / medium) -->
+        <g class="anime-lotus-base">
+            <path d="M55,168 Q75,148 110,162 Q145,148 165,168 Q138,184 110,182 Q82,184 55,168 Z" fill="url(#{{ id_prefix }}-lotus)" opacity="0.92"/>
+            <path d="M72,172 Q90,156 110,166 Q130,156 148,172 Q128,183 110,182 Q92,183 72,172 Z" fill="#FFF8E1" opacity="0.75"/>
+        </g>
+
+        <!-- Main Anime Brain Body -->
+        <g class="anime-brain-body">
+            <!-- Little Cartoon Arms -->
+            <path class="anime-arm-left" d="M46,120 Q28,108 32,92" fill="none" stroke="#8B4513" stroke-width="5" stroke-linecap="round"/>
+            <circle class="anime-hand-left" cx="32" cy="90" r="5.5" fill="#FFD6E0" stroke="#8B4513" stroke-width="2.5"/>
+            <path class="anime-arm-right" d="M174,120 Q192,108 188,92" fill="none" stroke="#8B4513" stroke-width="5" stroke-linecap="round"/>
+            <circle class="anime-hand-right" cx="188" cy="90" r="5.5" fill="#FFD6E0" stroke="#8B4513" stroke-width="2.5"/>
+
+            <!-- Brain Silhouette -->
+            <path class="anime-brain-fill"
+                  d="M110,42
+                     C88,36 66,44 57,62
+                     C42,66 36,84 42,100
+                     C34,114 40,136 56,144
+                     C62,158 84,164 110,160
+                     C136,164 158,158 164,144
+                     C180,136 186,114 178,100
+                     C184,84 178,66 163,62
+                     C154,44 132,36 110,42 Z"
+                  fill="url(#{{ id_prefix }}-grad-{% if mood == 'high' %}high{% elif mood == 'medium' %}medium{% else %}low{% endif %})"
+                  stroke="#6D3226" stroke-width="4" stroke-linejoin="round"/>
+
+            <!-- Brain Center Seam & Anime Folds -->
+            <path d="M110,44 Q106,56 110,68" fill="none" stroke="#8D3B32" stroke-width="3" stroke-linecap="round" opacity="0.55"/>
+            <path d="M72,56 Q84,68 74,78" fill="none" stroke="#8D3B32" stroke-width="3" stroke-linecap="round" opacity="0.45"/>
+            <path d="M148,56 Q136,68 146,78" fill="none" stroke="#8D3B32" stroke-width="3" stroke-linecap="round" opacity="0.45"/>
+            <path d="M54,84 Q66,90 58,104" fill="none" stroke="#8D3B32" stroke-width="3" stroke-linecap="round" opacity="0.4"/>
+            <path d="M166,84 Q154,90 162,104" fill="none" stroke="#8D3B32" stroke-width="3" stroke-linecap="round" opacity="0.4"/>
+
+            <!-- Cute Specular Highlight -->
+            <ellipse cx="82" cy="58" rx="14" ry="6" transform="rotate(-20 82 58)" fill="rgba(255,255,255,0.5)"/>
+
+            <!-- Cheek Blush -->
+            <ellipse class="anime-blush" cx="70" cy="122" rx="10" ry="5.5" fill="#FF5C8A" opacity="0.45"/>
+            <ellipse class="anime-blush" cx="150" cy="122" rx="10" ry="5.5" fill="#FF5C8A" opacity="0.45"/>
+
+            <!-- FACE EXPRESSIONS (CSS toggles visibility by mood class) -->
+            <!-- HIGH STRESS FACE -->
+            <g class="face-high">
+                <!-- Angry/Stressed Brows -->
+                <path d="M70,92 L92,100" stroke="#4A1C1A" stroke-width="4" stroke-linecap="round"/>
+                <path d="M150,92 L128,100" stroke="#4A1C1A" stroke-width="4" stroke-linecap="round"/>
+                <!-- Dizzy/Stressed Anime Eyes -->
+                <circle cx="82" cy="108" r="10" fill="#FFFFFF" stroke="#4A1C1A" stroke-width="2.5"/>
+                <circle cx="83" cy="108" r="4" fill="#4A1C1A"/>
+                <circle cx="138" cy="108" r="10" fill="#FFFFFF" stroke="#4A1C1A" stroke-width="2.5"/>
+                <circle cx="137" cy="108" r="4" fill="#4A1C1A"/>
+                <!-- Wavy Stressed Mouth -->
+                <path d="M92,135 Q98,127 104,135 Q110,143 116,135 Q122,127 128,135" fill="none" stroke="#4A1C1A" stroke-width="3.5" stroke-linecap="round"/>
+                <!-- Anime Anger Vein Mark -->
+                <path class="anime-vein" d="M156,58 Q162,64 156,70 M168,58 Q162,64 168,70 M153,64 Q162,64 171,64" fill="none" stroke="#D90429" stroke-width="3" stroke-linecap="round"/>
+                <!-- Sweat Drop -->
+                <path class="anime-sweat" d="M52,78 Q46,90 52,95 Q58,90 52,78 Z" fill="#4CC9F0" stroke="#0077B6" stroke-width="1.5"/>
+            </g>
+
+            <!-- MEDIUM STRESS FACE -->
+            <g class="face-medium">
+                <!-- Worried Brows -->
+                <path d="M70,96 Q82,91 92,96" fill="none" stroke="#4A2C1A" stroke-width="3.5" stroke-linecap="round"/>
+                <path d="M128,96 Q138,91 150,96" fill="none" stroke="#4A2C1A" stroke-width="3.5" stroke-linecap="round"/>
+                <!-- Big Anime Eyes -->
+                <ellipse cx="82" cy="108" rx="9" ry="11" fill="#2D1E2F"/>
+                <circle cx="79" cy="104" r="3.5" fill="#FFFFFF"/>
+                <circle cx="85" cy="112" r="1.8" fill="#FFFFFF"/>
+                <ellipse cx="138" cy="108" rx="9" ry="11" fill="#2D1E2F"/>
+                <circle cx="135" cy="104" r="3.5" fill="#FFFFFF"/>
+                <circle cx="141" cy="112" r="1.8" fill="#FFFFFF"/>
+                <!-- Contemplative Mouth -->
+                <path d="M98,133 Q110,138 122,131" fill="none" stroke="#4A2C1A" stroke-width="3.5" stroke-linecap="round"/>
+                <!-- Small Sweat Drop -->
+                <path class="anime-sweat" d="M162,76 Q157,86 162,90 Q167,86 162,76 Z" fill="#72EFDD" stroke="#0096C7" stroke-width="1.5"/>
+            </g>
+
+            <!-- LOW / CALM ZEN FACE -->
+            <g class="face-low">
+                <!-- Soft Happy Brows -->
+                <path d="M72,94 Q82,88 91,93" fill="none" stroke="#5C2E2E" stroke-width="3" stroke-linecap="round"/>
+                <path d="M129,93 Q138,88 148,94" fill="none" stroke="#5C2E2E" stroke-width="3" stroke-linecap="round"/>
+                <!-- Happy Sparkling Anime Eyes -->
+                <path d="M72,110 Q82,99 92,110" fill="none" stroke="#3D1E26" stroke-width="4" stroke-linecap="round"/>
+                <path d="M128,110 Q138,99 148,110" fill="none" stroke="#3D1E26" stroke-width="4" stroke-linecap="round"/>
+                <!-- Cute Cat/Smile Mouth -->
+                <path d="M98,128 Q104,136 110,130 Q116,136 122,128" fill="none" stroke="#3D1E26" stroke-width="3.5" stroke-linecap="round"/>
+                <!-- Third-eye / Ayurveda Bindu Gem -->
+                <circle cx="110" cy="80" r="4.5" fill="#FFD166" stroke="#8B4513" stroke-width="1.5"/>
+            </g>
+        </g>
+    </svg>
+</div>
+{% endmacro %}

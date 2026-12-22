@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% from "_anime_brain.html" import anime_brain %}
+
+{% block title %}About - Ayurvedic Stress Management{% endblock %}
+
+{% block content %}
+<section class="recommendation-page">
+    <div class="recommendation-container">
+        <div class="recommendation-header">
+            <div style="margin-bottom: var(--spacing-md);">
+                {{ anime_brain('low', 'md', 'aboutBrain') }}
+            </div>
+            <h1>About Ayurvedic Stress Management</h1>
+            <p>Bridging Machine Learning lifestyle analytics with 5,000 years of holistic Ayurvedic Dinacharya</p>
+        </div>
+
+        <div class="recommendation-section">
+            <div class="recommendation-section-header">
+                <div class="recommendation-section-icon">
+                    <img src="https://img.icons8.com/fluency/48/artificial-intelligence.png" alt="AI Model">
+                </div>
+                <h2>How the Stress Prediction Model Works</h2>
+            </div>
+            <div class="recommendation-grid">
+                <div class="recommendation-card">
+                    <div class="recommendation-card-header">
+                        <div class="recommendation-card-icon">
+                            <img src="https://img.icons8.com/fluency/48/brain.png" alt="XGBoost">
+                        </div>
+                        <h4>XGBoost Classifier (99%+ Accuracy)</h4>
+                    </div>
+                    <p>Evaluates 10 standardized sleep &amp; lifestyle metrics—Sleep Duration, Sleep Quality (0–10), Night Interruptions, Bedtime, Wake-up Time, Caffeine Intake, Exercise Frequency, Screen Time Before Bed, Steps/Day, and Age—to classify stress as <strong>Low</strong>, <strong>Medium</strong>, or <strong>High</strong>.</p>
+                </div>
+                <div class="recommendation-card">
+                    <div class="recommendation-card-header">
+                        <div class="recommendation-card-icon">
+                            <img src="https://img.icons8.com/fluency/48/combo-chart.png" alt="Charts">
+                        </div>
+                        <h4>Before &amp; After Visual Insights</h4>
+                    </div>
+                    <p>Before submitting, a live pie chart maps your current habits; after prediction, an improvement chart shows target values, exact numeric changes (<code>+</code>/<code>-</code>), and actionable percentages.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="recommendation-section">
+            <div class="recommendation-section-header">
+                <div class="recommendation-section-icon">
+                    <img src="https://img.icons8.com/fluency/48/yin-yang.png" alt="Doshas">
+                </div>
+                <h2>Ayurvedic Doshas &amp; Holistic Care</h2>
+            </div>
+            <div class="recommendation-grid">
+                <div class="recommendation-card">
+                    <div class="recommendation-card-header">
+                        <div class="recommendation-card-icon">
+                            <img src="https://img.icons8.com/fluency/48/wind.png" alt="Vata">
+                        </div>
+                        <h4>Vata (Air &amp; Space)</h4>
+                    </div>
+                    <p>Stress shows as anxiety, racing thoughts, and light/interrupted sleep. Pacified with warm cooked foods, 15 ml sesame oil Abhyanga, and 10:00 PM bedtime.</p>
+                </div>
+                <div class="recommendation-card">
+                    <div class="recommendation-card-header">
+                        <div class="recommendation-card-icon">
+                            <img src="https://img.icons8.com/fluency/48/fire-element.png" alt="Pitta">
+                        </div>
+                        <h4>Pitta (Fire &amp; Water)</h4>
+                    </div>
+                    <p>Stress shows as irritability, perfectionism, and overheating. Cooled with Brahmi, Amla, coconut oil massage, and avoiding late spicy meals.</p>
+                </div>
+                <div class="recommendation-card">
+                    <div class="recommendation-card-header">
+                        <div class="recommendation-card-icon">
+                            <img src="https://img.icons8.com/fluency/48/water-element.png" alt="Kapha">
+                        </div>
+                        <h4>Kapha (Earth &amp; Water)</h4>
+                    </div>
+                    <p>Stress shows as sluggishness, mental fog, and low motivation. Energized with morning Surya Namaskar (8–12 rounds), ginger-tulsi kadha, and 8,000+ daily steps.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="recommendation-section personalized-tips">
+            <div class="recommendation-section-header">
+                <div class="recommendation-section-icon">
+                    <img src="https://img.icons8.com/fluency/48/warning-shield.png" alt="Disclaimer">
+                </div>
+                <h2>Wellness Disclaimer</h2>
+            </div>
+            <p style="margin: 0; color: var(--gray-700);">
+                This application provides educational lifestyle, yoga, dietary, and traditional Ayurvedic wellness guidance. It is not a substitute for professional medical diagnosis or psychiatric care. Consult a qualified physician or Vaidya before starting herbal supplements if you are pregnant, nursing, or taking prescription medication.
+            </p>
+        </div>
+
+        <div style="text-align: center; margin-top: var(--spacing-xl);">
+            <a href="{{ url_for('prediction.predict') }}" class="btn btn-primary btn-lg">
+                <img src="https://img.icons8.com/fluency/48/brain.png" alt="" style="width: 22px; height: 22px;">
+                Go to Stress Prediction
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}

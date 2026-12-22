@@ -1,0 +1,15 @@
+Flask
+Flask-Login
+Flask-WTF
+Flask-PyMongo
+pymongo
+bcrypt
+python-dotenv
+xgboost
+scikit-learn
+pandas
+numpy
+joblib
+WTForms
+email-validator
+reportlab

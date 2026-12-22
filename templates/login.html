@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Login - Ayurvedic Stress Management{% endblock %}
+
+{% block content %}
+<section class="section" style="min-height: calc(100vh - 100px); display: flex; align-items: center;">
+    <div class="container">
+        <div class="form-container">
+            <div class="form-header">
+                <div class="form-logo">
+                    <img src="https://img.icons8.com/fluency/48/lotus.png" alt="Logo">
+                </div>
+                <h1>Welcome Back</h1>
+                <p>Sign in to continue your wellness journey</p>
+            </div>
+            
+            <form method="POST" action="{{ url_for('auth.login') }}">
+                {{ form.hidden_tag() }}
+                
+                <div class="form-group">
+                    <label class="form-label" for="email">Email Address <span>*</span></label>
+                    <div class="form-input-icon">
+                        <img src="https://img.icons8.com/fluency/48/email.png" alt="">
+                        {{ form.email(class="form-input", placeholder="Enter your email", id="email") }}
+                    </div>
+                    {% if form.email.errors %}
+                        {% for error in form.email.errors %}
+                            <div class="form-error">
+                                <img src="https://img.icons8.com/fluency/48/error.png" alt="Error" style="width: 14px; height: 14px;">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="password">Password <span>*</span></label>
+                    <div class="form-input-icon">
+                        <img src="https://img.icons8.com/fluency/48/lock.png" alt="">
+                        {{ form.password(class="form-input", placeholder="Enter your password", id="password") }}
+                    </div>
+                    {% if form.password.errors %}
+                        {% for error in form.password.errors %}
+                            <div class="form-error">
+                                <img src="https://img.icons8.com/fluency/48/error.png" alt="Error" style="width: 14px; height: 14px;">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+                
+                <button type="submit" class="btn btn-primary w-full btn-lg">
+                    <img src="https://img.icons8.com/fluency/48/login-rounded-right.png" alt="" style="width: 20px; height: 20px;">
+                    Sign In
+                </button>
+            </form>
+            
+            <div class="form-footer">
+                <p>Don't have an account? <a href="{{ url_for('auth.register') }}">Create one now</a></p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

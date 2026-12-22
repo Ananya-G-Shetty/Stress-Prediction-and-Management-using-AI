@@ -1,0 +1,140 @@
+<section class="section weekly-tracker-section" id="daily-stress-tracker">
+    <div class="container">
+        <div class="section-header" style="margin-bottom: var(--spacing-xl);">
+            <span class="section-badge">
+                <img src="https://img.icons8.com/fluency/48/combo-chart.png" alt="" style="width: 16px; height: 16px;">
+                7-Day Wellness Journey
+            </span>
+            <h2 class="section-title">Daily Stress Tracker</h2>
+            <p class="section-description">
+                Track your Day 1 baseline, Days 2–6 daily habits, and Day 7 outcome. Open the dedicated Daily Tracker page for full daily logs, Chart.js analytics, and your Weekly PDF report.
+            </p>
+        </div>
+
+        {% if not current_user.is_authenticated %}
+        <div class="weekly-guest-card">
+            <div class="weekly-guest-steps">
+                <div class="guest-step-pill"><span class="step-num">Day 1</span> Initial Assessment &amp; Baseline</div>
+                <div class="guest-step-pill"><span class="step-num">Days 2–6</span> Daily Habit, Sleep &amp; Mood Logs</div>
+                <div class="guest-step-pill"><span class="step-num">Day 7</span> Final Assessment &amp; PDF Analytics</div>
+            </div>
+            <p style="color: var(--gray-600); max-width: 620px; margin: 1rem auto 1.4rem;">
+                Sign in to launch your 7-day cycle, log real daily habits and Dosha responses, and unlock full comparative analytics on the Daily Tracker page.
+            </p>
+            <div style="display: flex; gap: 0.9rem; justify-content: center; flex-wrap: wrap;">
+                <a href="{{ url_for('auth.login') }}" class="btn btn-primary">Sign In to Start Day 1</a>
+                <a href="{{ url_for('auth.register') }}" class="btn btn-outline">Create Free Account</a>
+            </div>
+        </div>
+        {% else %}
+        {% set bundle = weekly_bundle %}
+        {% set analytics = weekly_analytics %}
+        <div class="home-tracker-summary-card">
+            <div class="home-tracker-top">
+                <div class="weekly-cycle-meta">
+                    {% if bundle %}
+                        <span class="cycle-badge {{ 'done' if bundle.day7 else 'active' }}">
+                            {{ 'Completed Cycle' if bundle.day7 else 'Active 7-Day Cycle' }}
+                        </span>
+                        <span class="cycle-dates">
+                            {{ bundle.plan.start_date }} → {{ bundle.plan.end_date }}
+                        </span>
+                    {% else %}
+                        <span class="cycle-badge active">Day 1 Ready</span>
+                        <span class="cycle-dates">Start your first 7-day stress &amp; habit cycle</span>
+                    {% endif %}
+                </div>
+
+                {% if weekly_dosha %}
+                <span class="dosha-predict-pill-badge" style="padding: 0.3rem 0.85rem; border-radius: 999px; background: #ECFDF5; border: 1px solid #10B981; color: #065F46; font-size: 0.84rem; font-weight: 700;">
+                    🪷 Predicted Dosha: {{ weekly_dosha.dosha }} ({{ weekly_dosha.scores[weekly_dosha.dosha] }}%)
+                </span>
+                {% endif %}
+            </div>
+
+            <!-- Essential Snapshot Metrics -->
+            <div class="home-tracker-metrics">
+                <div class="home-tracker-stat">
+                    <span class="stat-k">Day 1 Baseline</span>
+                    <span class="stat-v">
+                        {% if bundle and bundle.day1 %}
+                            {{ bundle.day1.stress_level }} Stress
+                        {% else %}
+                            Not Started
+                        {% endif %}
+                    </span>
+                </div>
+                <div class="home-tracker-stat">
+                    <span class="stat-k">Days 2–6 Logged</span>
+                    <span class="stat-v">
+                        {{ (bundle.daily_logs | length) if bundle else 0 }} / 5 Days
+                    </span>
+                </div>
+                <div class="home-tracker-stat">
+                    <span class="stat-k">Day 7 Outcome</span>
+                    <span class="stat-v">
+                        {% if bundle and bundle.day7 %}
+                            {{ bundle.day7.stress_level }} Stress
+                        {% else %}
+                            Pending Day 7
+                        {% endif %}
+                    </span>
+                </div>
+                <div class="home-tracker-stat">
+                    <span class="stat-k">Weekly Avg Completion</span>
+                    <span class="stat-v">
+                        {% if analytics %}
+                            {{ analytics.overall_progress.weekly_avg_completion }}%
+                        {% elif bundle and bundle.daily_logs %}
+                            In Progress
+                        {% else %}
+                            —
+                        {% endif %}
+                    </span>
+                </div>
+            </div>
+
+            <!-- Compact 7-Day Milestone Pills -->
+            {% if weekly_day_slots %}
+            <div class="home-tracker-days-row">
+                {% for slot in weekly_day_slots %}
+                <a href="{{ url_for('weekly.dashboard', cycle_id=bundle.cycle_id if bundle else None, tab=('day1' if slot.day == 1 else ('day7' if slot.day == 7 else 'daily'))) }}"
+                   class="home-day-chip status-{{ slot.status }}"
+                   title="Open Day {{ slot.day }} in Daily Tracker">
+                    <strong>Day {{ slot.day }}</strong>
+                    <span>{{ slot.badge }}</span>
+                </a>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <div class="home-tracker-cta-row">
+                <span style="font-size: 0.88rem; color: var(--gray-600);">
+                    Log today's sleep, food habits, mood, and view full Charts &amp; Weekly PDF inside the dedicated Daily Tracker.
+                </span>
+                <div style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
+                    {% if not bundle %}
+                    <a href="{{ url_for('weekly.dashboard', tab='day1') }}" class="btn btn-primary btn-sm">
+                        Start Day 1 Assessment →
+                    </a>
+                    {% elif not bundle.day7 %}
+                    <a href="{{ url_for('weekly.dashboard', cycle_id=bundle.cycle_id, tab='daily') }}" class="btn btn-primary btn-sm">
+                        Open Daily Tracker &amp; Log Today →
+                    </a>
+                    <a href="{{ url_for('weekly.dashboard', cycle_id=bundle.cycle_id, tab='day7') }}" class="btn btn-outline btn-sm">
+                        Submit Day 7 Final
+                    </a>
+                    {% else %}
+                    <a href="{{ url_for('weekly.dashboard', cycle_id=bundle.cycle_id, tab='analytics') }}" class="btn btn-primary btn-sm">
+                        View Full Analytics Dashboard →
+                    </a>
+                    <a href="{{ url_for('weekly.download_weekly_pdf', cycle_id=bundle.cycle_id) }}" class="btn btn-success btn-sm">
+                        Download Weekly PDF
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>

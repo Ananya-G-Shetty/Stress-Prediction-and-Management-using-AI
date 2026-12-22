@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ayurvedic Wellness Report - {{ prediction.stress_level }} Stress</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 28px 18px;
+            font-family: 'Segoe UI', Poppins, Arial, sans-serif;
+            background: linear-gradient(135deg, #FFF8E7 0%, #FDF0D5 50%, #F1F8E9 100%);
+            color: #262626;
+            line-height: 1.55;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+        .report-shell {
+            max-width: 980px;
+            margin: 0 auto;
+            background: #FFFFFF;
+            border-radius: 22px;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(92, 40, 16, 0.16);
+            border: 2px solid #F3D999;
+        }
+        .report-hero {
+            padding: 34px 36px;
+            color: #FFFFFF;
+            background: {% if prediction.stress_level == 'Low' %}linear-gradient(135deg, #1B5E20 0%, #2E7D32 55%, #43A047 100%){% elif prediction.stress_level == 'Medium' %}linear-gradient(135deg, #8B4513 0%, #D97706 55%, #F59E0B 100%){% else %}linear-gradient(135deg, #7F1D1D 0%, #DC2626 55%, #EF4444 100%){% endif %};
+        }
+        .hero-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+        .brand-pill {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+        }
+        .stress-pill {
+            display: inline-block;
+            background: #FFFFFF;
+            color: {% if prediction.stress_level == 'Low' %}#1B5E20{% elif prediction.stress_level == 'Medium' %}#B45309{% else %}#B91C1C{% endif %};
+            padding: 8px 18px;
+            border-radius: 999px;
+            font-weight: 800;
+            font-size: 14px;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+        }
+        .report-hero h1 {
+            margin: 14px 0 6px;
+            font-size: 30px;
+            letter-spacing: 0.3px;
+        }
+        .report-meta {
+            margin: 0;
+            font-size: 14px;
+            opacity: 0.95;
+        }
+        .highlight-strip {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 12px;
+            padding: 20px 32px;
+            background: linear-gradient(90deg, #FFFBEB 0%, #FEF3C7 50%, #ECFDF5 100%);
+            border-bottom: 2px solid #FDE68A;
+        }
+        .stat-box {
+            background: #FFFFFF;
+            border-radius: 12px;
+            padding: 12px 14px;
+            border-left: 5px solid #C9A227;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+        }
+        .stat-box.green { border-left-color: #16A34A; }
+        .stat-box.orange { border-left-color: #EA580C; }
+        .stat-box.purple { border-left-color: #7C3AED; }
+        .stat-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: #6B7280;
+            font-weight: 700;
+        }
+        .stat-val {
+            font-size: 18px;
+            font-weight: 800;
+            color: #1F2937;
+            margin-top: 2px;
+        }
+        .content {
+            padding: 26px 32px 34px;
+        }
+        .section {
+            margin-bottom: 26px;
+            border-radius: 16px;
+            padding: 20px 22px;
+            background: #FFFDF8;
+            border: 1.5px solid #F3E5AB;
+        }
+        .section.accent-gold { background: linear-gradient(135deg, #FFFBEB 0%, #FFFDF8 100%); border-color: #F59E0B; }
+        .section.accent-green { background: linear-gradient(135deg, #ECFDF5 0%, #F7FEE7 100%); border-color: #22C55E; }
+        .section.accent-indigo { background: linear-gradient(135deg, #EEF2FF 0%, #F5F3FF 100%); border-color: #6366F1; }
+        .section.accent-rose { background: linear-gradient(135deg, #FFF1F2 0%, #FFF7ED 100%); border-color: #F97316; }
+        .section-title {
+            margin: 0 0 14px;
+            font-size: 19px;
+            font-weight: 800;
+            color: #7C2D12;
+            padding-bottom: 8px;
+            border-bottom: 2px dashed rgba(201, 162, 39, 0.45);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #FFFFFF;
+            border-radius: 12px;
+            overflow: hidden;
+            font-size: 13.5px;
+        }
+        th {
+            background: #78350F;
+            color: #FFFFFF;
+            text-align: left;
+            padding: 10px 12px;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+        td {
+            padding: 9px 12px;
+            border-bottom: 1px solid #F3F4F6;
+        }
+        tr:nth-child(even) td { background: #FFFBF2; }
+        .badge {
+            display: inline-block;
+            padding: 2px 9px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .badge-change { background: #DCFCE7; color: #166534; }
+        .badge-ok { background: #F3F4F6; color: #4B5563; }
+        .badge-now { background: #FEF3C7; color: #92400E; }
+        .badge-target { background: #D1FAE5; color: #065F46; }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 14px;
+        }
+        .card {
+            background: #FFFFFF;
+            border-radius: 12px;
+            padding: 14px 16px;
+            border-left: 5px solid #D97706;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+        }
+        .card.green { border-left-color: #16A34A; }
+        .card.indigo { border-left-color: #4F46E5; }
+        .card.rose { border-left-color: #E11D48; }
+        .card h4 {
+            margin: 0 0 6px;
+            font-size: 15px;
+            color: #7C2D12;
+        }
+        .card p {
+            margin: 0 0 8px;
+            font-size: 13.5px;
+            color: #374151;
+        }
+        .dosage-tag {
+            display: inline-block;
+            background: #DCFCE7;
+            color: #166534;
+            padding: 3px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .recipe-highlight {
+            background: #FFFBEB;
+            border: 1px solid #FCD34D;
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-size: 13px;
+            margin-top: 6px;
+        }
+        ul.clean-list {
+            margin: 4px 0 0;
+            padding-left: 18px;
+            font-size: 13px;
+            color: #374151;
+        }
+        ul.clean-list li { margin-bottom: 4px; }
+        .routine-row {
+            display: flex;
+            gap: 14px;
+            padding: 7px 10px;
+            background: #FFFFFF;
+            border-radius: 8px;
+            margin-bottom: 6px;
+            border-left: 4px solid #C9A227;
+            font-size: 13.5px;
+        }
+        .routine-time {
+            min-width: 78px;
+            font-weight: 800;
+            color: #B45309;
+        }
+        .report-footer {
+            text-align: center;
+            padding: 16px 24px 22px;
+            font-size: 12px;
+            color: #6B7280;
+            background: #FFFBF0;
+            border-top: 1px solid #FDE68A;
+        }
+    </style>
+</head>
+<body>
+    <div class="report-shell">
+        <div class="report-hero">
+            <div class="hero-top">
+                <span class="brand-pill">Ayurvedic Wellness • Holistic Stress Report</span>
+                <span class="stress-pill">{{ prediction.stress_level }} Stress Level</span>
+            </div>
+            <h1>Personalized Stress &amp; Ayurvedic Action Report</h1>
+            <p class="report-meta">
+                Prepared for <strong>{{ user_name }}</strong> • Recorded on {{ prediction.created_at.strftime('%B %d, %Y at %I:%M %p') }}
+                • Preferred Diet: <strong>{{ 'South Indian' if selected_diet == 'south_indian' else 'North Indian' }}</strong>
+            </p>
+        </div>
+
+        <div class="highlight-strip">
+            <div class="stat-box">
+                <div class="stat-label">Predicted Stress</div>
+                <div class="stat-val">{{ prediction.stress_level }} ({{ probabilities[prediction.stress_level] }}%)</div>
+            </div>
+            <div class="stat-box green">
+                <div class="stat-label">Parameters to Improve</div>
+                <div class="stat-val">{{ improvement_plan.changed_count }} / 10 Metrics</div>
+            </div>
+            <div class="stat-box orange">
+                <div class="stat-label">Predicted Dosha</div>
+                <div class="stat-val">{{ (dosha_info.dosha if dosha_info else prediction.input_data.get('dosha', 'Auto')) }}</div>
+            </div>
+            <div class="stat-box purple">
+                <div class="stat-label">Sleep &amp; Steps</div>
+                <div class="stat-val">{{ prediction.input_data.get('sleep_duration', 0) }}h • {{ prediction.input_data.get('steps_per_day', 0) }} steps</div>
+            </div>
+        </div>
+
+        <div class="content">
+            <!-- Food Diet, Daily Routine, Health Tracking & Predicted Dosha -->
+            <div class="section accent-indigo">
+                <h2 class="section-title">🥗 Food Diet, Daily Routine, Health &amp; Predicted Dosha</h2>
+                <div class="grid-2">
+                    <div class="card indigo">
+                        <h4>Food Diet &amp; Daily Routine Inputs</h4>
+                        <ul class="clean-list">
+                            <li><strong>Food &amp; Diet Pattern:</strong> {{ prediction.input_data.get('diet_habits', 'Not recorded') }}</li>
+                            <li><strong>Meals / Food Items:</strong> {{ prediction.input_data.get('food_diet_notes') or 'Not specified' }}</li>
+                            <li><strong>Water &amp; Exercise:</strong> {{ prediction.input_data.get('water_intake_liters', 2.0) }} L/day • {{ prediction.input_data.get('exercise_duration', 30) }} min/day</li>
+                            <li><strong>Daily Routine:</strong> {{ prediction.input_data.get('routine_consistency', 'Mostly Consistent') }}</li>
+                            <li><strong>Health &amp; Digestion:</strong> {{ prediction.input_data.get('health_status', 'Normal / Steady') }}</li>
+                        </ul>
+                    </div>
+                    {% if dosha_info %}
+                    <div class="card green">
+                        <h4>Predicted Dosha: {{ dosha_info.dosha }} ({{ dosha_info.element }})</h4>
+                        <p><strong>Vata:</strong> {{ dosha_info.scores.Vata }}% • <strong>Pitta:</strong> {{ dosha_info.scores.Pitta }}% • <strong>Kapha:</strong> {{ dosha_info.scores.Kapha }}%</p>
+                        <p>{{ dosha_info.reason }}</p>
+                        <div class="recipe-highlight"><strong>Dosha Care:</strong> {{ dosha_info.care_tip }}</div>
+                    </div>
+                    {% endif %}
+                </div>
+                {% if daily_logs %}
+                <div style="margin-top: 12px;">
+                    <strong>Daily Stress Tracker Logs Used ({{ daily_logs|length }} Day(s)):</strong>
+                    <table style="margin-top: 6px;">
+                        <thead>
+                            <tr>
+                                <th>Day</th>
+                                <th>Food Diet</th>
+                                <th>Routine</th>
+                                <th>Health &amp; Mood</th>
+                                <th>Sleep / Water</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for lg in daily_logs %}
+                            <tr>
+                                <td>Day {{ lg.day_number }} ({{ lg.log_date }})</td>
+                                <td>{{ lg.diet_habits }}{% if lg.food_notes %}: {{ lg.food_notes }}{% endif %}</td>
+                                <td>{{ lg.routine_status or 'Followed Most' }}</td>
+                                <td>{{ lg.health_status or 'Steady' }} • {{ lg.mood }}</td>
+                                <td>{{ lg.sleep_duration }}h • {{ lg.water_intake_liters }}L</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Inputs vs Target Improvements Table -->
+            <div class="section accent-gold">
+                <h2 class="section-title">📊 Before vs. After Parameter Targets (Measured Changes)</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Parameter</th>
+                            <th>Current (Before)</th>
+                            <th>Target (After)</th>
+                            <th>Change Needed</th>
+                            <th>Target Share</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in improvement_plan['items'] %}
+                        <tr>
+                            <td><strong>{{ item.name }}</strong></td>
+                            <td><span class="badge badge-now">{{ item.before_display }}</span></td>
+                            <td><span class="badge badge-target">{{ item.after_display }}</span></td>
+                            <td>
+                                <span class="badge {{ 'badge-change' if item.changed else 'badge-ok' }}">
+                                    {{ item.delta_display }}
+                                </span>
+                            </td>
+                            <td><strong>{{ item.percent }}%</strong></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Personalized Improvisations -->
+            {% if recommendations.personalized_tips %}
+            <div class="section accent-rose">
+                <h2 class="section-title">✨ Personalized Improvisations for You</h2>
+                <div class="grid-2">
+                    {% for tip in recommendations.personalized_tips %}
+                    <div class="card rose">
+                        <h4>{{ tip.category }}</h4>
+                        {% if tip.current and tip.target %}
+                        <p>
+                            <span class="badge badge-now">Now: {{ tip.current }}</span> →
+                            <span class="badge badge-target">Target: {{ tip.target }}</span>
+                            <span class="badge badge-change">{{ tip.delta }}</span>
+                        </p>
+                        {% endif %}
+                        <p>{{ tip.tip }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Ayurvedic Herbs, Real Products & Recipes -->
+            {% if recommendations.ayurvedic_herbs %}
+            <div class="section accent-green">
+                <h2 class="section-title">🌿 Ayurvedic Herbs, Real Products &amp; Recipes</h2>
+                <div class="grid-2">
+                    {% for herb in recommendations.ayurvedic_herbs %}
+                    <div class="card green">
+                        <h4>{{ herb.name }}</h4>
+                        <p>{{ herb.description }}</p>
+                        <span class="dosage-tag">Dosage: {{ herb.dosage }}</span>
+                        {% if herb.products %}
+                        <div><strong>Real Ayurvedic Products:</strong></div>
+                        <ul class="clean-list">
+                            {% for prod in herb.products %}
+                            <li>{{ prod }}</li>
+                            {% endfor %}
+                        </ul>
+                        {% endif %}
+                        {% if herb.recipe %}
+                        <div class="recipe-highlight">
+                            <strong>Recipe:</strong> {{ herb.recipe }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Yogasana & Pranayama -->
+            {% if recommendations.yoga_practices %}
+            <div class="section accent-indigo">
+                <h2 class="section-title">🧘 Yogasana &amp; Pranayama Practices</h2>
+                <div class="grid-2">
+                    {% for yoga in recommendations.yoga_practices %}
+                    <div class="card indigo">
+                        <h4>{{ yoga.name }}</h4>
+                        <p>{{ yoga.description }}</p>
+                        <span class="dosage-tag">{{ yoga.duration }}</span>
+                        {% if yoga.video_url %}
+                        <p style="margin-top: 6px;">
+                            <a href="{{ yoga.video_url }}" target="_blank" rel="noopener noreferrer" style="color: #4338CA; font-weight: 700;">
+                                ▶ Watch Demo Video: {{ yoga.video_title or yoga.name }}
+                            </a>
+                        </p>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Indian Dietary Plan -->
+            {% if recommendations.dietary_tips %}
+            {% set active_diet_list = recommendations.dietary_tips.south_indian if selected_diet == 'south_indian' else recommendations.dietary_tips.north_indian %}
+            <div class="section accent-gold">
+                <h2 class="section-title">
+                    🍲 {{ 'South Indian' if selected_diet == 'south_indian' else 'North Indian' }} Measured Dietary Plan
+                </h2>
+                <div class="grid-2">
+                    {% for diet in active_diet_list %}
+                    <div class="card">
+                        <h4>{{ diet.tip }}</h4>
+                        {% if diet.foods %}
+                        <ul class="clean-list">
+                            {% for food in diet.foods %}
+                            <li>{{ food }}</li>
+                            {% endfor %}
+                        </ul>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Daily Routine (Dinacharya) -->
+            {% if recommendations.daily_routine %}
+            <div class="section accent-green">
+                <h2 class="section-title">⏰ Recommended Daily Routine (Dinacharya)</h2>
+                {% for item in recommendations.daily_routine %}
+                <div class="routine-row">
+                    <span class="routine-time">{{ item.time }}</span>
+                    <span>{{ item.activity }}</span>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="report-footer">
+            Generated by <strong>Ayurvedic Wellness Stress Management</strong> • Educational lifestyle &amp; traditional Ayurvedic wellness guidance; consult a qualified physician before starting herbal supplements.
+        </div>
+    </div>
+</body>
+</html>

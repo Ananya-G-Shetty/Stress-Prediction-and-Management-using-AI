@@ -1,0 +1,1020 @@
+<section class="section weekly-tracker-section" id="daily-stress-tracker">
+    <div class="container">
+        <div class="section-header" style="margin-bottom: var(--spacing-xl);">
+            <span class="section-badge">
+                <img src="https://img.icons8.com/fluency/48/combo-chart.png" alt="" style="width: 16px; height: 16px;">
+                7-Day Wellness Journey
+            </span>
+            <h2 class="section-title">Daily Stress Tracker &amp; Comparative Analytics</h2>
+            <p class="section-description">
+                Establish your Day 1 baseline, log your real daily habits across Days 2–6, and complete Day 7 to unlock your comparative analytics &amp; Weekly PDF Report.
+            </p>
+        </div>
+
+        {% if not current_user.is_authenticated %}
+        <div class="weekly-guest-card">
+            <div class="weekly-guest-steps">
+                <div class="guest-step-pill"><span class="step-num">Day 1</span> Initial Assessment &amp; Baseline</div>
+                <div class="guest-step-pill"><span class="step-num">Days 2–6</span> Daily Habit, Sleep &amp; Mood Logs</div>
+                <div class="guest-step-pill"><span class="step-num">Day 7</span> Final Assessment &amp; PDF Analytics</div>
+            </div>
+            <p style="color: var(--gray-600); max-width: 640px; margin: 1rem auto 1.5rem;">
+                Sign in or create an account to track your personal 7-day cycle in MongoDB, monitor real recommendation adherence, and download your weekly comparative PDF report.
+            </p>
+            <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                <a href="{{ url_for('auth.login') }}" class="btn btn-primary">Sign In to Track</a>
+                <a href="{{ url_for('auth.register') }}" class="btn btn-outline">Create Free Account</a>
+            </div>
+        </div>
+        {% else %}
+        {% set next_view = tracker_view | default('home') %}
+        {% set bundle = weekly_bundle %}
+        {% set analytics = weekly_analytics %}
+        {% set active_tab = weekly_active_tab | default('day1') %}
+
+        <div class="weekly-shell">
+            <!-- Top Cycle Bar + Disclaimer -->
+            <div class="weekly-topbar">
+                <div class="weekly-cycle-meta">
+                    {% if bundle %}
+                        <span class="cycle-badge {{ 'done' if bundle.day7 else 'active' }}">
+                            {{ 'Completed Cycle' if bundle.day7 else 'Active 7-Day Cycle' }}
+                        </span>
+                        <span class="cycle-dates">
+                            {{ bundle.plan.start_date }} → {{ bundle.plan.end_date }}
+                            (ID: <code>{{ bundle.cycle_id }}</code>)
+                        </span>
+                    {% else %}
+                        <span class="cycle-badge active">New 7-Day Cycle</span>
+                        <span class="cycle-dates">Complete Day 1 Initial Assessment to begin tracking</span>
+                    {% endif %}
+                </div>
+
+                <div class="weekly-cycle-controls">
+                    {% if weekly_cycles %}
+                    <form method="GET" action="{{ url_for('weekly.dashboard') if next_view == 'weekly' else url_for('main.home') }}" class="cycle-select-form">
+                        <select name="cycle_id" class="form-input cycle-select" onchange="this.form.submit()" aria-label="Select 7-day cycle">
+                            {% for c in weekly_cycles %}
+                            <option value="{{ c.cycle_id }}" {% if bundle and bundle.cycle_id == c.cycle_id %}selected{% endif %}>
+                                Cycle {{ c.start_date }} ({{ c.baseline_stress }} • {{ 'Done' if c.status == 'completed' else 'Active' }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </form>
+                    {% endif %}
+                    {% if bundle %}
+                    <a href="{{ (url_for('weekly.dashboard', new_cycle=1) if next_view == 'weekly' else url_for('main.home', new_cycle=1) + '#daily-stress-tracker') }}" class="btn btn-sm btn-outline">
+                        + Start New 7-Day Cycle
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="wellness-disclaimer-bar">
+                <strong>Wellness Indicator Notice:</strong> Predictions and comparative insights are lifestyle wellness indicators based on self-reported habits and ML patterns—not medical diagnoses or clinical claims.
+            </div>
+
+            {% if weekly_dosha %}
+            <div class="weekly-dosha-banner">
+                <div>
+                    <span class="rec-pill-cat">Dosha Predicted from Daily Stress Tracker</span>
+                    <strong>{{ weekly_dosha.dosha }} Dosha ({{ weekly_dosha.element }})</strong>
+                    <span style="margin-left: 0.5rem; color: var(--gray-600); font-size: 0.88rem;">
+                        Vata {{ weekly_dosha.scores.Vata }}% • Pitta {{ weekly_dosha.scores.Pitta }}% • Kapha {{ weekly_dosha.scores.Kapha }}%
+                    </span>
+                </div>
+                <div style="font-size: 0.86rem; color: var(--gray-700);">
+                    {{ weekly_dosha.reason }} <em>(Synced across your predictions)</em>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- 7-Day Stepper -->
+            {% if weekly_day_slots %}
+            <div class="weekly-stepper">
+                {% for slot in weekly_day_slots %}
+                <div class="stepper-node status-{{ slot.status }}"
+                     {% if slot.day >= 2 and slot.day <= 6 %}data-jump-day="{{ slot.day }}"{% elif slot.day == 1 %}data-jump-tab="day1"{% else %}data-jump-tab="day7"{% endif %}>
+                    <div class="stepper-day">Day {{ slot.day }}</div>
+                    <div class="stepper-title">{{ slot.title }}</div>
+                    <div class="stepper-badge">{{ slot.badge }}</div>
+                    <div class="stepper-date">{{ slot.date }}</div>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- Navigation Tabs -->
+            <div class="weekly-tabs" role="tablist">
+                <button type="button" class="weekly-tab-btn {% if active_tab == 'day1' %}active{% endif %}" data-wtab="day1">
+                    1. Day 1 Assessment
+                </button>
+                <button type="button" class="weekly-tab-btn {% if active_tab == 'daily' %}active{% endif %}" data-wtab="daily" {% if not bundle %}disabled{% endif %}>
+                    2. Days 2–6 Daily Tracker
+                </button>
+                <button type="button" class="weekly-tab-btn {% if active_tab == 'day7' %}active{% endif %}" data-wtab="day7" {% if not bundle %}disabled{% endif %}>
+                    3. Day 7 Final Assessment
+                </button>
+                <button type="button" class="weekly-tab-btn {% if active_tab == 'analytics' %}active{% endif %}" data-wtab="analytics" {% if not bundle %}disabled{% endif %}>
+                    4. Weekly Analytics {{ '🔓' if analytics else '🔒' }}
+                </button>
+            </div>
+
+            <!-- TAB 1: DAY 1 INITIAL ASSESSMENT -->
+            <div class="weekly-tab-panel {% if active_tab == 'day1' %}active{% endif %}" id="wpanel-day1">
+                {% if bundle and bundle.day1 %}
+                <div class="weekly-card">
+                    <div class="weekly-card-header">
+                        <div>
+                            <h3>Day 1 Initial Baseline Assessment (Locked for this Cycle)</h3>
+                            <p>Recorded on {{ bundle.day1.assessment_date }} • One baseline assessment per 7-day cycle</p>
+                        </div>
+                        <span class="stress-badge {{ bundle.day1.stress_level|lower }}">{{ bundle.day1.stress_level }} Stress Indicator</span>
+                    </div>
+                    <div class="baseline-metrics-grid">
+                        <div class="metric-chip"><span>Sleep</span><strong>{{ bundle.day1.input_data.sleep_duration }} hrs ({{ bundle.day1.input_data.sleep_quality }}/10)</strong></div>
+                        <div class="metric-chip"><span>Exercise</span><strong>{{ bundle.day1.input_data.exercise_duration }} min/day ({{ bundle.day1.input_data.exercise_frequency }} d/wk)</strong></div>
+                        <div class="metric-chip"><span>Water</span><strong>{{ bundle.day1.input_data.water_intake_liters }} L/day</strong></div>
+                        <div class="metric-chip"><span>Screen Time</span><strong>{{ bundle.day1.input_data.screen_time }} min</strong></div>
+                        <div class="metric-chip"><span>Caffeine</span><strong>{{ bundle.day1.input_data.caffeine_intake }} cups/day</strong></div>
+                        <div class="metric-chip"><span>Steps</span><strong>{{ bundle.day1.input_data.steps_per_day }} /day</strong></div>
+                    </div>
+                    <h4 style="margin: 1.25rem 0 0.65rem; color: var(--earth-brown);">Baseline Recommended Activities (Days 2–6 Plan)</h4>
+                    <div class="rec-pill-grid">
+                        {% for rec in bundle.plan.recommendations %}
+                        <div class="rec-pill-card">
+                            <span class="rec-pill-cat">{{ rec.category }}</span>
+                            <strong>{{ rec.title }}</strong>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% else %}
+                <div class="weekly-card">
+                    <div class="weekly-card-header">
+                        <div>
+                            <h3>Day 1 — Initial Stress &amp; Wellness Assessment</h3>
+                            <p>Collects your baseline parameters, predicts your initial stress wellness indicator, and builds your 7-day plan.</p>
+                        </div>
+                    </div>
+                    <form method="POST" action="{{ url_for('weekly.submit_day1') }}" class="weekly-form">
+                        <input type="hidden" name="next_view" value="{{ next_view }}">
+                        <div class="weekly-form-grid">
+                            <div class="form-group">
+                                <label class="form-label">Cycle Start Date (Day 1)</label>
+                                <input type="date" name="start_date" class="form-input" value="{{ bundle.plan.start_date if bundle else '' }}">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Sleep Duration (hours) *</label>
+                                <input type="number" name="sleep_duration" class="form-input" step="0.5" min="0" max="24" value="7" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Sleep Quality (0–10) *</label>
+                                <input type="number" name="sleep_quality" class="form-input" min="0" max="10" value="6" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Night Interruptions *</label>
+                                <input type="number" name="night_interruptions" class="form-input" min="0" max="20" value="1" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Bedtime (HH:MM) *</label>
+                                <input type="time" name="bedtime" class="form-input" value="23:00" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Wake-up Time (HH:MM) *</label>
+                                <input type="time" name="wakeup_time" class="form-input" value="06:30" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Exercise Duration (min/day) *</label>
+                                <input type="number" name="exercise_duration" class="form-input" min="0" max="300" value="25" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Exercise Frequency (days/week) *</label>
+                                <input type="number" name="exercise_frequency" class="form-input" min="0" max="7" value="3" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Water Intake (Liters/day) *</label>
+                                <input type="number" name="water_intake_liters" class="form-input" step="0.25" min="0" max="10" value="2.0" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Caffeine Intake (cups/day) *</label>
+                                <input type="number" name="caffeine_intake" class="form-input" min="0" max="20" value="2" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Screen Time Before Bed (min) *</label>
+                                <input type="number" name="screen_time" class="form-input" min="0" value="60" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Steps Per Day *</label>
+                                <input type="number" name="steps_per_day" class="form-input" min="0" max="50000" value="6000" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Age *</label>
+                                <input type="number" name="age" class="form-input" min="10" max="120" value="25" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Ayurvedic Dosha</label>
+                                <select name="dosha" class="form-input">
+                                    <option value="Auto">Auto — Predict from Habits &amp; Tracker</option>
+                                    <option value="Vata">Vata</option>
+                                    <option value="Pitta">Pitta</option>
+                                    <option value="Kapha">Kapha</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Daily Food &amp; Diet Pattern</label>
+                                <select name="diet_habits" class="form-input">
+                                    <option value="Balanced Indian Sattvic">Balanced Indian Sattvic</option>
+                                    <option value="Mostly Balanced">Mostly Balanced</option>
+                                    <option value="Spicy / Fried / Caffeinated">Spicy / Fried / High-Caffeine</option>
+                                    <option value="Irregular / Skipped Meals">Irregular / Skipped Meals</option>
+                                    <option value="Heavy / Sugary / Late Dinner">Heavy / Sugary / Late Dinner</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Baseline Meals / Food Notes</label>
+                                <input type="text" name="food_diet_notes" class="form-input" placeholder="e.g., poha, dal-roti, tea">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Daily Routine Consistency</label>
+                                <select name="routine_consistency" class="form-input">
+                                    <option value="Consistent Dinacharya">Consistent Dinacharya</option>
+                                    <option value="Mostly Consistent" selected>Mostly Consistent</option>
+                                    <option value="Irregular Timings">Irregular Timings</option>
+                                    <option value="Sedentary / Sluggish">Sedentary / Sluggish</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Health &amp; Digestion Status</label>
+                                <select name="health_status" class="form-input">
+                                    <option value="Normal / Steady">Normal / Steady</option>
+                                    <option value="Restless / Bloating / Light Sleep">Restless / Bloating</option>
+                                    <option value="Acidity / Heat / Irritable">Acidity / Heat / Irritable</option>
+                                    <option value="Fatigue / Heavy / Sluggish">Fatigue / Heaviness</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div style="text-align: center; margin-top: 1.25rem;">
+                            <button type="submit" class="btn btn-primary btn-lg">Save Day 1 Baseline &amp; Start 7-Day Plan</button>
+                        </div>
+                    </form>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- TAB 2: DAYS 2–6 DAILY WELLNESS TRACKER -->
+            <div class="weekly-tab-panel {% if active_tab == 'daily' %}active{% endif %}" id="wpanel-daily">
+                {% if bundle %}
+                <div class="weekly-card">
+                    <div class="weekly-card-header">
+                        <div>
+                            <h3>Days 2–6 — Daily Wellness Tracker</h3>
+                            <p>Record only what you actually practiced each day. Nothing is pre-marked completed.</p>
+                        </div>
+                        <div class="day-selector-pills">
+                            {% for d in range(2, 7) %}
+                            {% set is_logged = d in weekly_logs_map %}
+                            <button type="button"
+                                    class="day-pill {% if d == weekly_default_day %}active{% endif %} {{ 'logged' if is_logged else 'missing' }}"
+                                    data-day="{{ d }}">
+                                Day {{ d }} {{ '✓' if is_logged else '•' }}
+                            </button>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <form method="POST" action="{{ url_for('weekly.submit_daily_log') }}" id="dailyLogForm" class="weekly-form">
+                        <input type="hidden" name="next_view" value="{{ next_view }}">
+                        <input type="hidden" name="cycle_id" value="{{ bundle.cycle_id }}">
+                        <input type="hidden" name="day_number" id="dailyDayNumber" value="{{ weekly_default_day }}">
+
+                        <div class="weekly-form-grid">
+                            <div class="form-group">
+                                <label class="form-label">Log Date *</label>
+                                <input type="date" name="log_date" id="dailyLogDate" class="form-input" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Sleep Duration (hours) *</label>
+                                <input type="number" name="sleep_duration" id="dailySleepDuration" class="form-input" step="0.5" min="0" max="24" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Sleep Quality (0–10) *</label>
+                                <input type="number" name="sleep_quality" id="dailySleepQuality" class="form-input" min="0" max="10" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Exercise Duration (min) *</label>
+                                <input type="number" name="exercise_duration" id="dailyExerciseDuration" class="form-input" min="0" max="300" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Meditation (minutes) *</label>
+                                <input type="number" name="meditation_minutes" id="dailyMeditationMinutes" class="form-input" min="0" max="240" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Yoga (minutes) *</label>
+                                <input type="number" name="yoga_minutes" id="dailyYogaMinutes" class="form-input" min="0" max="240" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Breathing Exercises? *</label>
+                                <select name="breathing_exercises" id="dailyBreathing" class="form-input">
+                                    <option value="no">No</option>
+                                    <option value="yes">Yes</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Breathing Duration (min)</label>
+                                <input type="number" name="breathing_minutes" id="dailyBreathingMin" class="form-input" min="0" max="120" value="0">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Water Intake (Liters) *</label>
+                                <input type="number" name="water_intake_liters" id="dailyWater" class="form-input" step="0.25" min="0" max="10" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Diet Habits *</label>
+                                <select name="diet_habits" id="dailyDiet" class="form-input">
+                                    <option value="Balanced Indian Sattvic">Balanced Indian Sattvic</option>
+                                    <option value="Mostly Balanced">Mostly Balanced</option>
+                                    <option value="Spicy / Fried / Caffeinated">Spicy / Fried / High-Caffeine</option>
+                                    <option value="Irregular / Skipped Meals">Irregular / Skipped Meals</option>
+                                    <option value="Heavy / Sugary / Late Dinner">Heavy / Sugary / Late Dinner</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Meals / Foods Eaten Today</label>
+                                <input type="text" name="food_notes" id="dailyFoodNotes" class="form-input" placeholder="e.g., 2 idlis, sambar, curd rice, 1 coffee">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Daily Routine Adherence</label>
+                                <select name="routine_status" id="dailyRoutineStatus" class="form-input">
+                                    <option value="Consistent Dinacharya">Consistent (On-time meals &amp; sleep)</option>
+                                    <option value="Followed Most" selected>Followed Most</option>
+                                    <option value="Irregular / Missed Timings">Irregular / Late Night</option>
+                                    <option value="Sedentary / Low Movement">Sedentary / Low Movement</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Health &amp; Digestion Today</label>
+                                <select name="health_status" id="dailyHealthStatus" class="form-input">
+                                    <option value="Normal / Steady">Normal / Steady Energy</option>
+                                    <option value="Restless / Bloating">Restless / Bloating / Gas</option>
+                                    <option value="Acidity / Heat / Irritable">Acidity / Body Heat / Headache</option>
+                                    <option value="Fatigue / Heavy / Sluggish">Fatigue / Heaviness / Sluggish</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Caffeine (cups today)</label>
+                                <input type="number" name="caffeine_cups" id="dailyCaffeine" class="form-input" min="0" max="20" value="1">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Screen Time Before Sleep (min) *</label>
+                                <input type="number" name="screen_time" id="dailyScreenTime" class="form-input" min="0" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Daily Mood *</label>
+                                <select name="mood" id="dailyMood" class="form-input">
+                                    <option value="Calm">Calm</option>
+                                    <option value="Happy">Happy</option>
+                                    <option value="Balanced">Balanced</option>
+                                    <option value="Neutral" selected>Neutral</option>
+                                    <option value="Tired">Tired</option>
+                                    <option value="Anxious">Anxious</option>
+                                    <option value="Irritable">Irritable</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Mood Score (1=Low, 5=Great) *</label>
+                                <input type="number" name="mood_score" id="dailyMoodScore" class="form-input" min="1" max="5" value="3" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Self-Reported Stress Level *</label>
+                                <select name="self_reported_stress" id="dailyStress" class="form-input">
+                                    <option value="Low">Low</option>
+                                    <option value="Medium" selected>Medium</option>
+                                    <option value="High">High</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Recommended Activities Self-Report (never auto-marked completed) -->
+                        <div class="daily-recs-box">
+                            <h4>Recommended Activities — Report Your Actual Status</h4>
+                            <p style="font-size: 0.86rem; color: var(--gray-600); margin-bottom: 0.75rem;">
+                                Select Completed, Partially Completed, or Not Completed for each activity you tracked today. Unselected items remain unlogged.
+                            </p>
+                            <div class="daily-recs-list">
+                                {% for rec in bundle.plan.recommendations %}
+                                <div class="daily-rec-row">
+                                    <div class="daily-rec-info">
+                                        <span class="rec-pill-cat">{{ rec.category }}</span>
+                                        <strong>{{ rec.title }}</strong>
+                                    </div>
+                                    <div class="daily-rec-radios">
+                                        <label class="status-radio completed">
+                                            <input type="radio" name="activity_{{ rec.key }}" value="completed"> Completed
+                                        </label>
+                                        <label class="status-radio partial">
+                                            <input type="radio" name="activity_{{ rec.key }}" value="partial"> Partial
+                                        </label>
+                                        <label class="status-radio missed">
+                                            <input type="radio" name="activity_{{ rec.key }}" value="not_completed"> Missed
+                                        </label>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="form-group" style="margin-top: 1rem;">
+                            <label class="form-label">Optional Daily Notes</label>
+                            <textarea name="notes" id="dailyNotes" class="form-input" rows="2" placeholder="How did you feel today? Any triggers, wins, or observations..."></textarea>
+                        </div>
+
+                        <div style="text-align: center; margin-top: 1.25rem;">
+                            <button type="submit" class="btn btn-success btn-lg" id="dailyLogSubmitBtn">Save Day {{ weekly_default_day }} Log</button>
+                        </div>
+                    </form>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- TAB 3: DAY 7 FINAL ASSESSMENT -->
+            <div class="weekly-tab-panel {% if active_tab == 'day7' %}active{% endif %}" id="wpanel-day7">
+                {% if bundle %}
+                {% if bundle.day7 %}
+                <div class="weekly-card">
+                    <div class="weekly-card-header">
+                        <div>
+                            <h3>Day 7 Final Assessment Completed</h3>
+                            <p>Submitted on {{ bundle.day7.assessment_date }} • Weekly Comparative Analytics &amp; PDF Report are unlocked!</p>
+                        </div>
+                        <span class="stress-badge {{ bundle.day7.stress_level|lower }}">{{ bundle.day7.stress_level }} Stress Indicator</span>
+                    </div>
+                    <div style="text-align: center; margin-top: 1rem;">
+                        <button type="button" class="btn btn-primary btn-lg" data-jump-tab="analytics">Open Weekly Comparative Analytics</button>
+                    </div>
+                </div>
+                {% else %}
+                <div class="weekly-card">
+                    <div class="weekly-card-header">
+                        <div>
+                            <h3>Day 7 — Final Weekly Assessment</h3>
+                            <p>Complete the same lifestyle assessment used on Day 1 to generate your final stress indicator and unlock your 7-day comparative dashboard.</p>
+                        </div>
+                        <span class="chart-badge">{{ weekly_logs_map|length }} / 5 Daily Logs Recorded</span>
+                    </div>
+                    <form method="POST" action="{{ url_for('weekly.submit_day7') }}" class="weekly-form">
+                        <input type="hidden" name="next_view" value="{{ next_view }}">
+                        <input type="hidden" name="cycle_id" value="{{ bundle.cycle_id }}">
+                        {% set d1 = bundle.day1.input_data %}
+                        <div class="weekly-form-grid">
+                            <div class="form-group">
+                                <label class="form-label">Sleep Duration (hours) *</label>
+                                <input type="number" name="sleep_duration" class="form-input" step="0.5" min="0" max="24" value="{{ d1.sleep_duration }}" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Sleep Quality (0–10) *</label>
+                                <input type="number" name="sleep_quality" class="form-input" min="0" max="10" value="{{ d1.sleep_quality }}" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Night Interruptions *</label>
+                                <input type="number" name="night_interruptions" class="form-input" min="0" max="20" value="{{ d1.night_interruptions }}" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Bedtime (HH:MM) *</label>
+                                <input type="time" name="bedtime" class="form-input" value="{{ d1.bedtime }}" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Wake-up Time (HH:MM) *</label>
+                                <input type="time" name="wakeup_time" class="form-input" value="{{ d1.wakeup_time }}" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Exercise Duration (min/day) *</label>
+                                <input type="number" name="exercise_duration" class="form-input" min="0" max="300" value="{{ d1.exercise_duration | default(30) }}" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Exercise Frequency (days/week) *</label>
+                                <input type="number" name="exercise_frequency" class="form-input" min="0" max="7" value="{{ d1.exercise_frequency }}" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Water Intake (Liters/day) *</label>
+                                <input type="number" name="water_intake_liters" class="form-input" step="0.25" min="0" max="10" value="{{ d1.water_intake_liters | default(2.0) }}" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Caffeine Intake (cups/day) *</label>
+                                <input type="number" name="caffeine_intake" class="form-input" min="0" max="20" value="{{ d1.caffeine_intake }}" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Screen Time Before Bed (min) *</label>
+                                <input type="number" name="screen_time" class="form-input" min="0" value="{{ d1.screen_time }}" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Steps Per Day *</label>
+                                <input type="number" name="steps_per_day" class="form-input" min="0" max="50000" value="{{ d1.steps_per_day }}" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Age *</label>
+                                <input type="number" name="age" class="form-input" min="10" max="120" value="{{ d1.age }}" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Ayurvedic Dosha</label>
+                                <select name="dosha" class="form-input">
+                                    {% for dopt in ['Auto', 'Vata', 'Pitta', 'Kapha'] %}
+                                    <option value="{{ dopt }}" {% if d1.dosha == dopt %}selected{% endif %}>{{ dopt }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Day 7 Food &amp; Diet Pattern</label>
+                                <select name="diet_habits" class="form-input">
+                                    {% for dopt in ['Balanced Indian Sattvic', 'Mostly Balanced', 'Spicy / Fried / Caffeinated', 'Irregular / Skipped Meals', 'Heavy / Sugary / Late Dinner'] %}
+                                    <option value="{{ dopt }}" {% if d1.diet_habits == dopt %}selected{% endif %}>{{ dopt }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Day 7 Meals / Food Notes</label>
+                                <input type="text" name="food_diet_notes" class="form-input" value="{{ d1.food_diet_notes | default('') }}" placeholder="e.g., khichdi, phulka, fruits">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Day 7 Routine Consistency</label>
+                                <select name="routine_consistency" class="form-input">
+                                    {% for ropt in ['Consistent Dinacharya', 'Mostly Consistent', 'Irregular Timings', 'Sedentary / Sluggish'] %}
+                                    <option value="{{ ropt }}" {% if d1.routine_consistency == ropt %}selected{% endif %}>{{ ropt }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Day 7 Health &amp; Digestion</label>
+                                <select name="health_status" class="form-input">
+                                    {% for hopt in ['Normal / Steady', 'Restless / Bloating / Light Sleep', 'Acidity / Heat / Irritable', 'Fatigue / Heavy / Sluggish'] %}
+                                    <option value="{{ hopt }}" {% if d1.health_status == hopt %}selected{% endif %}>{{ hopt }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div style="text-align: center; margin-top: 1.25rem;">
+                            <button type="submit" class="btn btn-primary btn-lg">Submit Day 7 Assessment &amp; Unlock Analytics</button>
+                        </div>
+                    </form>
+                </div>
+                {% endif %}
+                {% endif %}
+            </div>
+
+            <!-- TAB 4: WEEKLY COMPARATIVE ANALYTICS DASHBOARD -->
+            <div class="weekly-tab-panel {% if active_tab == 'analytics' %}active{% endif %}" id="wpanel-analytics">
+                {% if not analytics %}
+                <div class="weekly-card weekly-locked-card">
+                    <div class="locked-icon">🔒</div>
+                    <h3>Weekly Comparative Analytics Locked</h3>
+                    <p>
+                        Submit your <strong>Day 7 Final Assessment</strong> to unlock your Day 1 vs. Day 7 stress comparison, lifestyle parameter charts, daily habit completion %, sleep &amp; mood trends, recommendation adherence, and downloadable PDF report.
+                    </p>
+                    {% if bundle %}
+                    <button type="button" class="btn btn-primary" data-jump-tab="day7">Go to Day 7 Final Assessment</button>
+                    {% endif %}
+                </div>
+                {% else %}
+                {% set sc = analytics.stress_comparison %}
+                {% set op = analytics.overall_progress %}
+
+                <!-- Report Download Header -->
+                <div class="report-download-banner" style="margin-top: 0; margin-bottom: var(--spacing-xl);">
+                    <div class="report-download-info">
+                        <span class="report-download-spark">✨ 7-Day Comparative Analytics Unlocked</span>
+                        <p>Download your complete Weekly Progress PDF Report containing Day 1, Days 2–6 logs, Day 7 comparison, charts, adherence, and next steps.</p>
+                    </div>
+                    <div class="report-download-actions">
+                        <a href="{{ url_for('weekly.download_weekly_pdf', cycle_id=bundle.cycle_id) }}" class="btn-download-highlight">
+                            ⬇ Download Weekly PDF Report
+                        </a>
+                    </div>
+                </div>
+
+                <!-- A. Initial vs Final Stress Level -->
+                <div class="weekly-card"
+                     data-bot-guide
+                     data-bot-speech="Weekly stress comparison: Day 1 was {{ sc.day1_level }} Stress and Day 7 is {{ sc.day7_level }} Stress. Status: {{ sc.category_change }}. {{ sc.explanation }}">
+                    <div class="weekly-card-header">
+                        <h3>A. Initial (Day 1) vs. Final (Day 7) Stress Indicator</h3>
+                        <span class="change-pill {{ sc.change_direction }}">{{ sc.category_change }}</span>
+                    </div>
+                    <div class="stress-vs-grid">
+                        <div class="vs-box {{ sc.day1_level|lower }}">
+                            <span class="vs-day">Day 1 Baseline ({{ sc.day1_date }})</span>
+                            <div class="vs-level">{{ sc.day1_level }} Stress</div>
+                        </div>
+                        <div class="vs-arrow">→</div>
+                        <div class="vs-box {{ sc.day7_level|lower }}">
+                            <span class="vs-day">Day 7 Final ({{ sc.day7_date }})</span>
+                            <div class="vs-level">{{ sc.day7_level }} Stress</div>
+                        </div>
+                    </div>
+                    <p class="vs-explanation">{{ sc.explanation }}</p>
+                    {% if analytics.dosha_prediction %}
+                    <div class="weekly-dosha-banner" style="margin-top: 1rem;">
+                        <div>
+                            <span class="rec-pill-cat">Predicted Ayurvedic Dosha (From Daily Tracker &amp; Habits)</span>
+                            <strong>{{ analytics.dosha_prediction.dosha }} ({{ analytics.dosha_prediction.element }})</strong>
+                            • Vata {{ analytics.dosha_prediction.scores.Vata }}% | Pitta {{ analytics.dosha_prediction.scores.Pitta }}% | Kapha {{ analytics.dosha_prediction.scores.Kapha }}%
+                        </div>
+                        <div style="font-size: 0.88rem; color: var(--gray-700);">
+                            {{ analytics.dosha_prediction.reason }} <strong>Care Tip:</strong> {{ analytics.dosha_prediction.care_tip }}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- F. Overall Weekly Progress KPI Summary -->
+                <div class="weekly-kpi-grid">
+                    <div class="kpi-card">
+                        <span class="kpi-label">Days 2–6 Logged</span>
+                        <strong class="kpi-value">{{ op.logged_days_count }} / 5 Days</strong>
+                        <small>{{ op.missing_days_count }} missing day(s)</small>
+                    </div>
+                    <div class="kpi-card">
+                        <span class="kpi-label">Weekly Habit Completion</span>
+                        <strong class="kpi-value">{{ (op.weekly_avg_completion ~ '%') if op.weekly_avg_completion is not none else 'No Logs' }}</strong>
+                        <small>Avg across logged days</small>
+                    </div>
+                    <div class="kpi-card">
+                        <span class="kpi-label">Activity Breakdown</span>
+                        <strong class="kpi-value">{{ op.completed_activities }} Done • {{ op.partial_activities }} Partial</strong>
+                        <small>{{ op.missed_activities }} Missed • {{ op.unlogged_activities }} Unlogged</small>
+                    </div>
+                    <div class="kpi-card">
+                        <span class="kpi-label">Logged Sleep &amp; Mood Avg</span>
+                        <strong class="kpi-value">
+                            {{ (op.avg_sleep_duration ~ 'h') if op.avg_sleep_duration is not none else 'Missing' }}
+                            • {{ (op.avg_mood_score ~ '/5') if op.avg_mood_score is not none else 'Missing' }}
+                        </strong>
+                        <small>Water avg: {{ (op.avg_water_liters ~ ' L') if op.avg_water_liters is not none else 'Missing' }}</small>
+                    </div>
+                </div>
+
+                <!-- B. Lifestyle Parameter Comparison -->
+                <div class="weekly-card">
+                    <div class="weekly-card-header">
+                        <h3>B. Lifestyle Parameter Comparison (Day 1 vs. Day 7)</h3>
+                    </div>
+                    <div class="weekly-chart-box">
+                        <canvas id="weeklyLifestyleChart"></canvas>
+                    </div>
+                    <div class="history-table-container" style="margin-top: 1rem; box-shadow: none; border: 1px solid var(--gray-200);">
+                        <table class="history-table">
+                            <thead>
+                                <tr>
+                                    <th>Parameter</th>
+                                    <th>Day 1 Baseline</th>
+                                    <th>Day 7 Final</th>
+                                    <th>Change</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in analytics.lifestyle_comparison %}
+                                <tr>
+                                    <td><strong>{{ item.label }}</strong></td>
+                                    <td>{{ item.day1_display }}</td>
+                                    <td>{{ item.day7_display }}</td>
+                                    <td><span class="trend-pill {{ item.trend }}">{{ item.delta_display }}</span></td>
+                                </tr>
+                                {% endfor %}
+                                {% for t in analytics.time_comparison %}
+                                <tr>
+                                    <td><strong>{{ t.label }}</strong></td>
+                                    <td>{{ t.day1_display }}</td>
+                                    <td>{{ t.day7_display }}</td>
+                                    <td><span class="trend-pill same">Schedule</span></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- C. Daily Habit Completion Percentage & D. Sleep and Mood Trends -->
+                <div class="weekly-two-col">
+                    <div class="weekly-card">
+                        <div class="weekly-card-header">
+                            <h3>C. Daily Habit Completion % (Days 2–6)</h3>
+                            <span class="chart-badge">Avg: {{ (op.weekly_avg_completion ~ '%') if op.weekly_avg_completion is not none else 'No Logs' }}</span>
+                        </div>
+                        <div class="weekly-chart-box-sm">
+                            <canvas id="weeklyCompletionChart"></canvas>
+                        </div>
+                        <div class="activity-legend">
+                            <span class="legend-dot completed">Completed ({{ op.completed_activities }})</span>
+                            <span class="legend-dot partial">Partial ({{ op.partial_activities }})</span>
+                            <span class="legend-dot missed">Missed ({{ op.missed_activities }})</span>
+                            <span class="legend-dot unlogged">Missing/Unlogged ({{ op.unlogged_activities }})</span>
+                        </div>
+                    </div>
+
+                    <div class="weekly-card">
+                        <div class="weekly-card-header">
+                            <h3>D. Sleep &amp; Mood Trends (Missing Kept Unfilled)</h3>
+                        </div>
+                        <div class="weekly-chart-box-sm">
+                            <canvas id="weeklySleepMoodChart"></canvas>
+                        </div>
+                        <div class="mood-calendar-row">
+                            {% for d in analytics.daily_breakdown %}
+                            <div class="mood-day-tile {{ 'logged' if d.logged else 'missing' }}">
+                                <span class="m-day">{{ d.label }}</span>
+                                {% if d.logged %}
+                                    <strong>{{ d.mood }}</strong>
+                                    <small>{{ d.sleep_duration }}h • Q{{ d.sleep_quality }}/10</small>
+                                {% else %}
+                                    <strong>Missing</strong>
+                                    <small>No log</small>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- E. Recommendation Tracking -->
+                <div class="weekly-card">
+                    <div class="weekly-card-header">
+                        <h3>E. Recommendation Adherence (Days 2–6)</h3>
+                    </div>
+                    <div class="adherence-highlights">
+                        <div class="adh-box consistent">
+                            <h4>Most Consistently Followed</h4>
+                            {% if analytics.recommendation_tracking.most_consistent %}
+                            <ul>
+                                {% for r in analytics.recommendation_tracking.most_consistent %}
+                                <li><strong>{{ r.title }}</strong> — {{ r.adherence_pct }}% ({{ r.followed }} followed, {{ r.partially_followed }} partial)</li>
+                                {% endfor %}
+                            </ul>
+                            {% else %}
+                            <p>No daily activity records logged yet.</p>
+                            {% endif %}
+                        </div>
+                        <div class="adh-box missed">
+                            <h4>Most Often Missed / Partial</h4>
+                            {% if analytics.recommendation_tracking.most_missed %}
+                            <ul>
+                                {% for r in analytics.recommendation_tracking.most_missed %}
+                                <li><strong>{{ r.title }}</strong> — {{ r.not_followed }} missed, {{ r.partially_followed }} partial</li>
+                                {% endfor %}
+                            </ul>
+                            {% else %}
+                            <p>No missed recommendations recorded across logged days.</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="history-table-container" style="margin-top: 1rem; box-shadow: none; border: 1px solid var(--gray-200);">
+                        <table class="history-table">
+                            <thead>
+                                <tr>
+                                    <th>Recommended Activity</th>
+                                    <th>Followed</th>
+                                    <th>Partially Followed</th>
+                                    <th>Not Followed</th>
+                                    <th>No Daily Record</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for r in analytics.recommendation_tracking['items'] %}
+                                <tr>
+                                    <td><strong>{{ r.title }}</strong></td>
+                                    <td><span class="trend-pill improved">{{ r.followed }}</span></td>
+                                    <td><span class="trend-pill partial">{{ r.partially_followed }}</span></td>
+                                    <td><span class="trend-pill worsened">{{ r.not_followed }}</span></td>
+                                    <td><span class="trend-pill same">{{ r.no_record }}</span></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- G. Personalized Next Steps -->
+                <div class="weekly-card">
+                    <div class="weekly-card-header">
+                        <h3>G. Personalized Next Steps</h3>
+                        <span class="chart-badge">Non-Diagnostic Wellness Guidance</span>
+                    </div>
+                    <div class="next-steps-grid">
+                        {% for step in analytics.next_steps %}
+                        <div class="next-step-card priority-{{ step.priority }}"
+                             data-bot-guide
+                             data-bot-speech="Next step for {{ step.focus }}: {{ step.detail }}">
+                            <h4>{{ step.focus }}</h4>
+                            <p>{{ step.detail }}</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+{% if current_user.is_authenticated %}
+<script src="{{ url_for('static', filename='js/chart.umd.min.js') }}"></script>
+<script>
+(function initDailyStressTrackerUI() {
+    const tabBtns = document.querySelectorAll('.weekly-tab-btn');
+    const panels = {
+        day1: document.getElementById('wpanel-day1'),
+        daily: document.getElementById('wpanel-daily'),
+        day7: document.getElementById('wpanel-day7'),
+        analytics: document.getElementById('wpanel-analytics')
+    };
+
+    function switchTab(tabName) {
+        if (!panels[tabName]) return;
+        tabBtns.forEach(btn => {
+            if (btn.disabled) return;
+            btn.classList.toggle('active', btn.getAttribute('data-wtab') === tabName);
+        });
+        Object.keys(panels).forEach(k => {
+            if (panels[k]) panels[k].classList.toggle('active', k === tabName);
+        });
+    }
+
+    tabBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            if (!btn.disabled) switchTab(btn.getAttribute('data-wtab'));
+        });
+    });
+
+    document.querySelectorAll('[data-jump-tab]').forEach(el => {
+        el.addEventListener('click', () => switchTab(el.getAttribute('data-jump-tab')));
+    });
+
+    // Hydrate Days 2-6 Daily Tracker form strictly from saved MongoDB logs (never auto-completing unlogged items)
+    const dayLogs = {{ weekly_logs_map | default({}) | tojson }};
+    const dayDates = {{ (weekly_bundle.plan.day_dates if weekly_bundle else {}) | tojson }};
+    const dayPills = document.querySelectorAll('.day-pill');
+    const dayNumInput = document.getElementById('dailyDayNumber');
+    const submitBtn = document.getElementById('dailyLogSubmitBtn');
+
+    function loadDayForm(dayNum) {
+        const log = dayLogs[String(dayNum)] || dayLogs[dayNum] || null;
+        if (dayNumInput) dayNumInput.value = String(dayNum);
+        if (submitBtn) submitBtn.textContent = `Save Day ${dayNum} Log`;
+        dayPills.forEach(p => p.classList.toggle('active', Number(p.getAttribute('data-day')) === Number(dayNum)));
+
+        const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
+        setVal('dailyLogDate', (log && log.log_date) || dayDates[String(dayNum)] || new Date().toISOString().slice(0, 10));
+        setVal('dailySleepDuration', log ? log.sleep_duration : 7);
+        setVal('dailySleepQuality', log ? log.sleep_quality : 6);
+        setVal('dailyExerciseDuration', log ? log.exercise_duration : 20);
+        setVal('dailyMeditationMinutes', log ? log.meditation_minutes : 10);
+        setVal('dailyYogaMinutes', log ? log.yoga_minutes : 15);
+        setVal('dailyBreathing', log ? (log.breathing_exercises ? 'yes' : 'no') : 'no');
+        setVal('dailyBreathingMin', log ? (log.breathing_minutes || 0) : 0);
+        setVal('dailyWater', log ? log.water_intake_liters : 2.0);
+        setVal('dailyDiet', log ? log.diet_habits : 'Mostly Balanced');
+        setVal('dailyFoodNotes', log ? (log.food_notes || '') : '');
+        setVal('dailyRoutineStatus', log ? (log.routine_status || 'Followed Most') : 'Followed Most');
+        setVal('dailyHealthStatus', log ? (log.health_status || 'Normal / Steady') : 'Normal / Steady');
+        setVal('dailyCaffeine', log ? (log.caffeine_cups || 0) : 1);
+        setVal('dailyScreenTime', log ? log.screen_time : 45);
+        setVal('dailyMood', log ? log.mood : 'Neutral');
+        setVal('dailyMoodScore', log ? log.mood_score : 3);
+        setVal('dailyStress', log ? log.self_reported_stress : 'Medium');
+        setVal('dailyNotes', log ? (log.notes || '') : '');
+
+        // Clear all activity radios first, then apply ONLY saved user choices
+        document.querySelectorAll('#dailyLogForm input[type="radio"]').forEach(r => { r.checked = false; });
+        if (log && log.activity_statuses) {
+            Object.keys(log.activity_statuses).forEach(key => {
+                const val = log.activity_statuses[key];
+                const radio = document.querySelector(`#dailyLogForm input[name="activity_${key}"][value="${val}"]`);
+                if (radio) radio.checked = true;
+            });
+        }
+    }
+
+    dayPills.forEach(p => {
+        p.addEventListener('click', () => loadDayForm(Number(p.getAttribute('data-day'))));
+    });
+    document.querySelectorAll('[data-jump-day]').forEach(el => {
+        el.addEventListener('click', () => {
+            switchTab('daily');
+            loadDayForm(Number(el.getAttribute('data-jump-day')));
+        });
+    });
+
+    if (dayNumInput) {
+        loadDayForm(Number(dayNumInput.value || 2));
+    }
+
+    {% if weekly_analytics %}
+    const analyticsData = {{ weekly_analytics | tojson }};
+    if (typeof Chart !== 'undefined' && analyticsData) {
+        // Chart B: Lifestyle Parameter Comparison (normalized subset for clear readability)
+        const lifeItems = (analyticsData.lifestyle_comparison || []).filter(
+            i => ['sleep_duration', 'sleep_quality', 'water_intake_liters', 'caffeine_intake', 'night_interruptions'].includes(i.key)
+        );
+        const lCanvas = document.getElementById('weeklyLifestyleChart');
+        if (lCanvas && lifeItems.length) {
+            new Chart(lCanvas.getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: lifeItems.map(i => i.label),
+                    datasets: [
+                        { label: 'Day 1 Baseline', data: lifeItems.map(i => i.day1), backgroundColor: '#F59E0B', borderRadius: 6 },
+                        { label: 'Day 7 Final', data: lifeItems.map(i => i.day7), backgroundColor: '#16A34A', borderRadius: 6 }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { datalabels: { display: false } },
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+        }
+
+        // Chart C: Daily Habit Completion % (Days 2-6)
+        const dailyRows = analyticsData.daily_breakdown || [];
+        const cCanvas = document.getElementById('weeklyCompletionChart');
+        if (cCanvas) {
+            new Chart(cCanvas.getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: dailyRows.map(d => d.logged ? d.label : `${d.label} (Missing)`),
+                    datasets: [{
+                        label: 'Habit Completion %',
+                        data: dailyRows.map(d => d.logged ? d.completion_pct : null),
+                        backgroundColor: dailyRows.map(d => d.logged ? '#C9A227' : '#D1D5DB'),
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        datalabels: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => {
+                                    const row = dailyRows[ctx.dataIndex];
+                                    if (!row || !row.logged) return 'No daily log recorded (Missing)';
+                                    return `Completion: ${row.completion_pct}% (${row.completed_count} done, ${row.partial_count} partial, ${row.missed_count} missed)`;
+                                }
+                            }
+                        }
+                    },
+                    scales: { y: { min: 0, max: 100, title: { display: true, text: 'Completion %' } } }
+                }
+            });
+        }
+
+        // Chart D: Sleep & Mood Trends (spanGaps: false so missing days stay visibly missing)
+        const sCanvas = document.getElementById('weeklySleepMoodChart');
+        if (sCanvas) {
+            new Chart(sCanvas.getContext('2d'), {
+                type: 'line',
+                data: {
+                    labels: dailyRows.map(d => d.logged ? d.label : `${d.label} (Missing)`),
+                    datasets: [
+                        {
+                            label: 'Sleep Duration (hrs)',
+                            data: dailyRows.map(d => d.logged ? d.sleep_duration : null),
+                            borderColor: '#2E7D32',
+                            backgroundColor: 'rgba(46, 125, 50, 0.14)',
+                            spanGaps: false,
+                            tension: 0.25,
+                            pointRadius: 5
+                        },
+                        {
+                            label: 'Sleep Quality (0-10)',
+                            data: dailyRows.map(d => d.logged ? d.sleep_quality : null),
+                            borderColor: '#0288D1',
+                            backgroundColor: 'rgba(2, 136, 209, 0.12)',
+                            spanGaps: false,
+                            tension: 0.25,
+                            pointRadius: 5
+                        },
+                        {
+                            label: 'Mood Score (1-5)',
+                            data: dailyRows.map(d => d.logged ? d.mood_score : null),
+                            borderColor: '#D97706',
+                            backgroundColor: 'rgba(217, 119, 6, 0.14)',
+                            spanGaps: false,
+                            tension: 0.25,
+                            pointRadius: 5
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { datalabels: { display: false } },
+                    scales: { y: { min: 0, max: 12 } }
+                }
+            });
+        }
+    }
+    {% endif %}
+})();
+</script>
+{% endif %}

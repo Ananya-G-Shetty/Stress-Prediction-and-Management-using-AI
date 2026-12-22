@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Ayurvedic Stress Management - Predict your stress levels and receive personalized Ayurvedic recommendations">
+    <meta name="keywords" content="stress, ayurveda, wellness, health, prediction, meditation, yoga">
+    <title>{% block title %}Ayurvedic Stress Management{% endblock %}</title>
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="https://img.icons8.com/fluency/48/lotus.png">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v='20261222') }}">
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="{{ url_for('main.home') }}" class="nav-brand">
+                <div class="nav-logo">
+                    <img src="https://img.icons8.com/fluency/48/lotus.png" alt="Logo">
+                </div>
+                <div>
+                    <div class="nav-title">Ayurvedic Wellness</div>
+                    <div class="nav-subtitle">Stress Management</div>
+                </div>
+            </a>
+            
+            <div class="nav-menu">
+                <a href="{{ url_for('main.home') }}" class="nav-link {% if request.endpoint == 'main.home' %}active{% endif %}">
+                    <img src="https://img.icons8.com/fluency/48/home.png" alt="Home">
+                    Home
+                </a>
+                <a href="{{ url_for('main.emergency_relief') }}" class="nav-link {% if request.endpoint == 'main.emergency_relief' %}active{% endif %}">
+                    <img src="https://img.icons8.com/fluency/48/heart-with-pulse.png" alt="Emergency Relief">
+                    Emergency Relief
+                </a>
+                
+                {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('weekly.dashboard') }}" class="nav-link {% if request.endpoint == 'weekly.dashboard' %}active{% endif %}">
+                        <img src="https://img.icons8.com/fluency/48/calendar.png" alt="Daily Tracker">
+                        Daily Tracker
+                    </a>
+                    <a href="{{ url_for('prediction.predict') }}" class="nav-link {% if request.endpoint == 'prediction.predict' %}active{% endif %}">
+                        <img src="https://img.icons8.com/fluency/48/brain.png" alt="Predict">
+                        Predict
+                    </a>
+                    <a href="{{ url_for('prediction.history') }}" class="nav-link {% if request.endpoint == 'prediction.history' %}active{% endif %}">
+                        <img src="https://img.icons8.com/fluency/48/time-machine.png" alt="History">
+                        History
+                    </a>
+                    
+                    <div class="user-dropdown">
+                        <button class="user-btn">
+                            <div class="user-avatar" style="background-color: {{ current_user.avatar_color }}">
+                                {{ current_user.get_initials() }}
+                            </div>
+                            <span class="user-name">{{ current_user.username }}</span>
+                            <img src="https://img.icons8.com/fluency/48/expand-arrow.png" alt="Expand" class="dropdown-arrow">
+                        </button>
+                        <div class="dropdown-menu">
+                            <div class="dropdown-header">
+                                <div class="dropdown-header-name">{{ current_user.full_name or current_user.username }}</div>
+                                <div class="dropdown-header-email">{{ current_user.email }}</div>
+                            </div>
+                            <a href="{{ url_for('prediction.predict') }}" class="dropdown-item">
+                                <img src="https://img.icons8.com/fluency/48/brain.png" alt="Predict">
+                                New Prediction
+                            </a>
+                            <a href="{{ url_for('prediction.history') }}" class="dropdown-item">
+                                <img src="https://img.icons8.com/fluency/48/time-machine.png" alt="History">
+                                My History
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <a href="{{ url_for('auth.logout') }}" class="dropdown-item logout">
+                                <img src="https://img.icons8.com/fluency/48/exit.png" alt="Logout">
+                                Sign Out
+                            </a>
+                        </div>
+                    </div>
+                {% else %}
+                    <a href="{{ url_for('auth.login') }}" class="nav-link {% if request.endpoint == 'auth.login' %}active{% endif %}">
+                        <img src="https://img.icons8.com/fluency/48/login-rounded-right.png" alt="Login">
+                        Login
+                    </a>
+                    <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-sm">
+                        Get Started
+                    </a>
+                {% endif %}
+            </div>
+            
+            <button class="nav-toggle" aria-label="Toggle navigation">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="alert-container">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        <div class="alert-icon">
+                            {% if category == 'success' %}
+                                <img src="https://img.icons8.com/fluency/48/checkmark.png" alt="Success">
+                            {% elif category == 'error' %}
+                                <img src="https://img.icons8.com/fluency/48/cancel.png" alt="Error">
+                            {% elif category == 'warning' %}
+                                <img src="https://img.icons8.com/fluency/48/warning-shield.png" alt="Warning">
+                            {% else %}
+                                <img src="https://img.icons8.com/fluency/48/info.png" alt="Info">
+                            {% endif %}
+                        </div>
+                        <div class="alert-content">
+                            <div class="alert-title">
+                                {% if category == 'success' %}Success{% elif category == 'error' %}Error{% elif category == 'warning' %}Warning{% else %}Info{% endif %}
+                            </div>
+                            <div class="alert-message">{{ message }}</div>
+                        </div>
+                        <button class="alert-close" aria-label="Close">
+                            <img src="https://img.icons8.com/fluency/48/delete-sign.png" alt="Close">
+                        </button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Main Content -->
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Loading Spinner -->
+    <div class="spinner-overlay">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Cartoon Female AI Voice Assistant -->
+    {% include "_ai_assistant_bot.html" %}
+
+    <!-- Custom JavaScript -->
+    <script src="{{ url_for('static', filename='js/main.js', v='20261222') }}"></script>
+    <script src="{{ url_for('static', filename='js/ai_bot.js', v='20261222') }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

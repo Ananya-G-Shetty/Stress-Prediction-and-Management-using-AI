@@ -1,0 +1,558 @@
+{% extends "base.html" %}
+{% from "_anime_brain.html" import anime_brain %}
+
+{% block title %}Ayurvedic Stress Management - Home{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+    <div class="hero-grid">
+        <div class="hero-content">
+            <span class="hero-badge">
+                <img src="https://img.icons8.com/fluency/48/spa.png" alt="" style="width: 20px; height: 20px;">
+                Ancient Wisdom • Modern Science
+            </span>
+            <h1 class="hero-title">
+                Transform Your Life with
+                <span>Ayurvedic Wellness</span>
+            </h1>
+            <p class="hero-description">
+                Discover your stress levels through advanced AI prediction and receive personalized 
+                Ayurvedic recommendations rooted in 5,000 years of holistic healing tradition.
+            </p>
+            <div class="hero-buttons">
+                {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('prediction.predict') }}" class="btn btn-primary btn-lg btn-icon">
+                        <img src="https://img.icons8.com/fluency/48/brain.png" alt="">
+                        Analyze My Stress
+                    </a>
+                    <a href="{{ url_for('prediction.history') }}" class="btn btn-secondary btn-lg btn-icon">
+                        <img src="https://img.icons8.com/fluency/48/time-machine.png" alt="">
+                        View History
+                    </a>
+                {% else %}
+                    <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg btn-icon">
+                        <img src="https://img.icons8.com/fluency/48/add-user-male.png" alt="">
+                        Start Your Journey
+                    </a>
+                    <a href="{{ url_for('auth.login') }}" class="btn btn-secondary btn-lg btn-icon">
+                        <img src="https://img.icons8.com/fluency/48/login-rounded-right.png" alt="">
+                        Sign In
+                    </a>
+                {% endif %}
+                <a href="{{ url_for('main.emergency_relief') }}" class="btn btn-sos btn-lg">
+                    🆘 Instant Acupressure Relief
+                </a>
+            </div>
+        </div>
+
+        <div class="hero-showcase-card">
+            <div class="hero-showcase-label">Live Anime Mind Buddy</div>
+            {{ anime_brain('low', 'lg', 'heroBrain') }}
+            <p class="hero-showcase-caption" id="heroBrainCaption">
+                Balanced Prana &amp; Calm Mind — click a mood below to preview how stress affects your brain!
+            </p>
+            <div class="hero-mood-pills">
+                <button type="button" class="hero-mood-pill active" data-mood="low">✨ Calm Zen</button>
+                <button type="button" class="hero-mood-pill" data-mood="medium">💭 Busy Mind</button>
+                <button type="button" class="hero-mood-pill" data-mood="high">⚡ High Stress</button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Daily Stress Tracker (Compact Essential Overview on Home) -->
+{% include "_home_daily_tracker_summary.html" %}
+
+<!-- Emergency Stress Reliever (Brief Reference Points on Home; Full Guide in Emergency Relief Tab) -->
+{% include "_home_emergency_brief.html" %}
+
+<!-- Features Section -->
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-badge">
+                <img src="https://img.icons8.com/fluency/48/star.png" alt="" style="width: 16px; height: 16px;">
+                Our Features
+            </span>
+            <h2 class="section-title">Holistic Approach to Stress Management</h2>
+            <p class="section-description">
+                Combining ancient Ayurvedic wisdom with cutting-edge machine learning to provide 
+                you with personalized stress management solutions.
+            </p>
+        </div>
+        
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <img src="https://img.icons8.com/fluency/48/artificial-intelligence.png" alt="AI Prediction">
+                </div>
+                <h3>AI-Powered Analysis</h3>
+                <p>
+                    Our advanced machine learning model analyzes your lifestyle factors including 
+                    sleep patterns, exercise habits, and daily routines to accurately predict 
+                    your stress levels.
+                </p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <img src="https://img.icons8.com/fluency/48/leaf.png" alt="Ayurvedic Remedies">
+                </div>
+                <h3>Ayurvedic Remedies</h3>
+                <p>
+                    Receive personalized recommendations for herbs, diet, and lifestyle changes 
+                    based on traditional Ayurvedic principles tailored to your unique constitution 
+                    and stress profile.
+                </p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <img src="https://img.icons8.com/color/48/yoga.png" alt="Yoga & Meditation">
+                </div>
+                <h3>Yoga & Meditation</h3>
+                <p>
+                    Discover yoga poses, breathing exercises (pranayama), and meditation techniques 
+                    specifically selected to help you manage and reduce your stress levels naturally.
+                </p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <img src="https://img.icons8.com/fluency/48/calendar.png" alt="Daily Routine">
+                </div>
+                <h3>Dinacharya (Daily Routine)</h3>
+                <p>
+                    Follow a personalized daily routine based on Ayurvedic principles that aligns 
+                    with your body's natural rhythms to promote balance and reduce stress.
+                </p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <img src="https://img.icons8.com/fluency/48/statistics.png" alt="Track Progress">
+                </div>
+                <h3>Track Your Progress</h3>
+                <p>
+                    Monitor your stress prediction history over time to identify patterns and 
+                    track improvements as you implement Ayurvedic recommendations in your life.
+                </p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <img src="https://img.icons8.com/fluency/48/vegetarian-food.png" alt="Dietary Guidance">
+                </div>
+                <h3>Dietary Guidance</h3>
+                <p>
+                    Learn about foods that calm your nervous system, reduce inflammation, and 
+                    support your body's natural ability to cope with stress according to Ayurveda.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- About Stress Section -->
+<section class="section about-section">
+    <div class="container">
+        <div class="about-grid">
+            <div class="about-image">
+                <img src="{{ url_for('static', filename='images/meditation_modern_stress.jpg') }}" alt="Morning Mindfulness and Holistic Wellness Meditation" class="about-image-main">
+                <div class="about-image-badge">
+                    <strong>5000+</strong>
+                    Years of Wisdom
+                </div>
+            </div>
+            
+            <div class="about-content">
+                <span class="section-badge">
+                    <img src="https://img.icons8.com/fluency/48/info.png" alt="" style="width: 16px; height: 16px;">
+                    Understanding Stress
+                </span>
+                <h2>The Modern Epidemic of Stress</h2>
+                <p>
+                    Stress has become an unavoidable part of modern life, affecting our physical health, 
+                    mental wellbeing, and quality of life. According to Ayurveda, chronic stress creates 
+                    an imbalance in our doshas (body constitution), leading to various health issues.
+                </p>
+                <p>
+                    In Ayurvedic terms, stress primarily affects <strong>Vata dosha</strong>, causing anxiety, 
+                    restlessness, and sleep disturbances. When left unmanaged, it can aggravate 
+                    <strong>Pitta dosha</strong>, leading to irritability and inflammation, and disturb 
+                    <strong>Kapha dosha</strong>, resulting in lethargy and depression.
+                </p>
+                
+                <div class="about-features">
+                    <div class="about-feature">
+                        <img src="https://img.icons8.com/fluency/48/checkmark.png" alt="">
+                        Natural Remedies
+                    </div>
+                    <div class="about-feature">
+                        <img src="https://img.icons8.com/fluency/48/checkmark.png" alt="">
+                        Holistic Approach
+                    </div>
+                    <div class="about-feature">
+                        <img src="https://img.icons8.com/fluency/48/checkmark.png" alt="">
+                        Personalized Care
+                    </div>
+                    <div class="about-feature">
+                        <img src="https://img.icons8.com/fluency/48/checkmark.png" alt="">
+                        No Side Effects
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Dosha Section -->
+<section class="section dosha-section">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-badge">
+                <img src="https://img.icons8.com/fluency/48/yin-yang.png" alt="" style="width: 16px; height: 16px;">
+                The Three Doshas
+            </span>
+            <h2 class="section-title">Understanding Your Constitution</h2>
+            <p class="section-description">
+                According to Ayurveda, each person has a unique combination of three doshas that 
+                influence their physical and mental characteristics, including how they respond to stress.
+            </p>
+        </div>
+        
+        <div class="dosha-grid">
+            <div class="dosha-card">
+                <div class="dosha-icon vata">
+                    <img src="https://img.icons8.com/fluency/48/wind.png" alt="Vata">
+                </div>
+                <h3>Vata Dosha</h3>
+                <p>
+                    Composed of air and space elements, Vata governs movement and communication. 
+                    When stressed, Vata types experience anxiety, racing thoughts, insomnia, 
+                    and difficulty focusing. They benefit from grounding, warming practices.
+                </p>
+            </div>
+            
+            <div class="dosha-card">
+                <div class="dosha-icon pitta">
+                    <img src="https://img.icons8.com/fluency/48/fire-element.png" alt="Pitta">
+                </div>
+                <h3>Pitta Dosha</h3>
+                <p>
+                    Made of fire and water elements, Pitta controls transformation and metabolism. 
+                    Stressed Pitta types become irritable, critical, and may experience inflammation 
+                    or digestive issues. Cooling, calming practices restore balance.
+                </p>
+            </div>
+            
+            <div class="dosha-card">
+                <div class="dosha-icon kapha">
+                    <img src="https://img.icons8.com/fluency/48/water-element.png" alt="Kapha">
+                </div>
+                <h3>Kapha Dosha</h3>
+                <p>
+                    Comprising earth and water elements, Kapha provides structure and stability. 
+                    Under stress, Kapha types may feel lethargic, depressed, or emotionally 
+                    attached. Stimulating, invigorating practices help restore energy.
+                </p>
+            </div>
+        </div>
+
+        <!-- Interactive 6-Question Ayurvedic Dosha Assessment -->
+        <div class="dosha-quiz-card" id="doshaQuizCard">
+            <div class="dosha-quiz-header">
+                <h3>Discover Your Dosha Tendency — 6-Question Assessment</h3>
+                <p>
+                    Answer based on your body traits, appetite, sleep, energy, and stress response. You can pick one primary answer or multiple answers when habits overlap.
+                </p>
+            </div>
+
+            <form id="doshaQuizForm" novalidate>
+                <div class="dosha-quiz-grid">
+                    <!-- Q1 -->
+                    <div class="dosha-q-card">
+                        <div class="dosha-q-title">1. How would you describe your body structure?</div>
+                        <div class="dosha-opt-list">
+                            <label class="dosha-opt-label"><input type="checkbox" name="dq1" value="A"><span><strong>A.</strong> Thin or lean, with difficulty gaining weight. <em>(Vata)</em></span></label>
+                            <label class="dosha-opt-label"><input type="checkbox" name="dq1" value="B"><span><strong>B.</strong> Medium build, with a well-defined body structure. <em>(Pitta)</em></span></label>
+                            <label class="dosha-opt-label"><input type="checkbox" name="dq1" value="C"><span><strong>C.</strong> Broad or solid build, with a tendency to gain weight. <em>(Kapha)</em></span></label>
+                        </div>
+                    </div>
+
+                    <!-- Q2 -->
+                    <div class="dosha-q-card">
+                        <div class="dosha-q-title">2. How would you describe your appetite and digestion?</div>
+                        <div class="dosha-opt-list">
+                            <label class="dosha-opt-label"><input type="checkbox" name="dq2" value="A"><span><strong>A.</strong> Irregular appetite; sometimes hungry, sometimes not. <em>(Vata)</em></span></label>
+                            <label class="dosha-opt-label"><input type="checkbox" name="dq2" value="B"><span><strong>B.</strong> Strong appetite; I feel hungry frequently. <em>(Pitta)</em></span></label>
+                            <label class="dosha-opt-label"><input type="checkbox" name="dq2" value="C"><span><strong>C.</strong> Slow digestion; I feel full for longer periods. <em>(Kapha)</em></span></label>
+                        </div>
+                    </div>
+
+                    <!-- Q3 -->
+                    <div class="dosha-q-card">
+                        <div class="dosha-q-title">3. How do you usually respond to stressful situations?</div>
+                        <div class="dosha-opt-list">
+                            <label class="dosha-opt-label"><input type="checkbox" name="dq3" value="A"><span><strong>A.</strong> I become anxious, overthink, or experience racing thoughts. <em>(Vata)</em></span></label>
+                            <label class="dosha-opt-label"><input type="checkbox" name="dq3" value="B"><span><strong>B.</strong> I become irritated, frustrated, or impatient. <em>(Pitta)</em></span></label>
+                            <label class="dosha-opt-label"><input type="checkbox" name="dq3" value="C"><span><strong>C.</strong> I withdraw, become quiet, or avoid dealing with the situation. <em>(Kapha)</em></span></label>
+                        </div>
+                    </div>
+
+                    <!-- Q4 -->
+                    <div class="dosha-q-card">
+                        <div class="dosha-q-title">4. How would you describe your sleep pattern?</div>
+                        <div class="dosha-opt-list">
+                            <label class="dosha-opt-label"><input type="checkbox" name="dq4" value="A"><span><strong>A.</strong> Light or irregular sleep; I sometimes struggle to fall asleep. <em>(Vata)</em></span></label>
+                            <label class="dosha-opt-label"><input type="checkbox" name="dq4" value="B"><span><strong>B.</strong> Moderate sleep; I may wake up thinking about responsibilities. <em>(Pitta)</em></span></label>
+                            <label class="dosha-opt-label"><input type="checkbox" name="dq4" value="C"><span><strong>C.</strong> Deep and long sleep; I sometimes feel sleepy even after waking up. <em>(Kapha)</em></span></label>
+                        </div>
+                    </div>
+
+                    <!-- Q5 -->
+                    <div class="dosha-q-card">
+                        <div class="dosha-q-title">5. How do you generally experience energy throughout the day?</div>
+                        <div class="dosha-opt-list">
+                            <label class="dosha-opt-label"><input type="checkbox" name="dq5" value="A"><span><strong>A.</strong> My energy fluctuates; I feel energetic one moment and exhausted the next. <em>(Vata)</em></span></label>
+                            <label class="dosha-opt-label"><input type="checkbox" name="dq5" value="B"><span><strong>B.</strong> I have strong energy but may become exhausted due to overworking. <em>(Pitta)</em></span></label>
+                            <label class="dosha-opt-label"><input type="checkbox" name="dq5" value="C"><span><strong>C.</strong> My energy is steady but I often feel sluggish or lazy. <em>(Kapha)</em></span></label>
+                        </div>
+                    </div>
+
+                    <!-- Q6 -->
+                    <div class="dosha-q-card">
+                        <div class="dosha-q-title">6. How would you describe your emotional tendencies?</div>
+                        <div class="dosha-opt-list">
+                            <label class="dosha-opt-label"><input type="checkbox" name="dq6" value="A"><span><strong>A.</strong> Sensitive, worried, restless, and easily overwhelmed. <em>(Vata)</em></span></label>
+                            <label class="dosha-opt-label"><input type="checkbox" name="dq6" value="B"><span><strong>B.</strong> Competitive, ambitious, perfectionistic, and easily frustrated. <em>(Pitta)</em></span></label>
+                            <label class="dosha-opt-label"><input type="checkbox" name="dq6" value="C"><span><strong>C.</strong> Calm, patient, caring, but sometimes resistant to change. <em>(Kapha)</em></span></label>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="doshaQuizError" style="display: none; color: #DC2626; font-weight: 600; text-align: center; margin-top: 1rem;">
+                    Please select at least one option for all 6 questions to calculate your Dosha profile.
+                </div>
+
+                <div class="dosha-quiz-actions">
+                    <button type="submit" class="btn btn-primary">✨ Calculate My Dosha Constitution</button>
+                    <button type="button" class="btn btn-outline" id="doshaQuizResetBtn">Reset Answers</button>
+                </div>
+            </form>
+
+            <!-- Quiz Result Panel -->
+            <div class="dosha-result-panel" id="doshaQuizResult" aria-live="polite">
+                <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem;">
+                    <div>
+                        <span class="rec-pill-cat" id="doshaResultCategory">Dosha Assessment Result</span>
+                        <h4 id="doshaResultHeading" style="margin: 0.15rem 0 0; color: var(--earth-brown);"></h4>
+                    </div>
+                    {% if current_user.is_authenticated %}
+                    <a id="doshaPredictCta" href="{{ url_for('prediction.predict') }}" class="btn btn-primary btn-sm">
+                        Analyze Stress with This Dosha →
+                    </a>
+                    {% else %}
+                    <a href="{{ url_for('auth.login') }}" class="btn btn-primary btn-sm">
+                        Sign In to Save &amp; Predict →
+                    </a>
+                    {% endif %}
+                </div>
+
+                <div class="dosha-score-pills" id="doshaScorePills"></div>
+
+                <div class="dosha-guidance-box">
+                    <strong style="color: var(--earth-brown);">Recommended Focus Areas for Your Constitution:</strong>
+                    <ul id="doshaGuidanceList"></ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Statistics Section -->
+<section class="section stats-section">
+    <div class="container">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <img src="https://img.icons8.com/fluency/48/conference-call.png" alt="Users">
+                </div>
+                <div class="stat-number">10K+</div>
+                <div class="stat-label">Happy Users</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <img src="https://img.icons8.com/fluency/48/brain.png" alt="Predictions">
+                </div>
+                <div class="stat-number">50K+</div>
+                <div class="stat-label">Predictions Made</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <img src="https://img.icons8.com/fluency/48/leaf.png" alt="Remedies">
+                </div>
+                <div class="stat-number">100+</div>
+                <div class="stat-label">Ayurvedic Remedies</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <img src="https://img.icons8.com/fluency/48/guarantee.png" alt="Accuracy">
+                </div>
+                <div class="stat-number">95%</div>
+                <div class="stat-label">Accuracy Rate</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="section" style="background: linear-gradient(135deg, var(--forest-green) 0%, var(--forest-green-dark) 100%); color: white; text-align: center;">
+    <div class="container">
+        <h2 style="color: white; font-size: 2.5rem; margin-bottom: var(--spacing-lg);">
+            Ready to Transform Your Wellbeing?
+        </h2>
+        <p style="font-size: 1.2rem; margin-bottom: var(--spacing-2xl); max-width: 600px; margin-left: auto; margin-right: auto; opacity: 0.9;">
+            Start your journey towards a stress-free life with personalized Ayurvedic guidance 
+            backed by modern technology.
+        </p>
+        {% if current_user.is_authenticated %}
+            <a href="{{ url_for('prediction.predict') }}" class="btn btn-primary btn-lg">
+                Get Your Stress Analysis Now
+            </a>
+        {% else %}
+            <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg">
+                Create Free Account
+            </a>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    (function initHeroBrainShowcase() {
+        const stage = document.getElementById('heroBrain');
+        const caption = document.getElementById('heroBrainCaption');
+        const pills = document.querySelectorAll('.hero-mood-pill');
+        if (!stage || !pills.length) return;
+
+        const moodMeta = {
+            low: {
+                text: 'Balanced Prana & Calm Mind — restful 7.5+ hrs sleep, regular yoga, and peaceful focus.',
+                particles: ['✨', '🪷', '🌿', '💫']
+            },
+            medium: {
+                text: 'Busy & Overthinking Mind — moderate fatigue or screen load; ready for Bhramari & Tulsi reset.',
+                particles: ['💭', '💧', '⏳', '✨']
+            },
+            high: {
+                text: 'High Stress Alert — racing thoughts, low sleep quality & elevated Vata; needs Ashwagandha & Yoga Nidra.',
+                particles: ['⚡', '💢', '🔥', '💧']
+            }
+        };
+
+        pills.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const mood = btn.getAttribute('data-mood') || 'low';
+                pills.forEach(b => b.classList.toggle('active', b === btn));
+                stage.classList.remove('anime-mood-low', 'anime-mood-medium', 'anime-mood-high', 'anime-mood-calm');
+                stage.classList.add('anime-mood-' + mood);
+
+                const fillEl = stage.querySelector('.anime-brain-fill');
+                if (fillEl) {
+                    fillEl.setAttribute('fill', `url(#heroBrain-grad-${mood})`);
+                }
+                const particleEls = stage.querySelectorAll('.anime-particle');
+                (moodMeta[mood].particles || []).forEach((sym, i) => {
+                    if (particleEls[i]) particleEls[i].textContent = sym;
+                });
+                if (caption) caption.textContent = moodMeta[mood].text;
+            });
+        });
+    })();
+
+    (function initDoshaAssessmentQuiz() {
+        const form = document.getElementById('doshaQuizForm');
+        const resultPanel = document.getElementById('doshaQuizResult');
+        const errorBox = document.getElementById('doshaQuizError');
+        const resetBtn = document.getElementById('doshaQuizResetBtn');
+        if (!form || !resultPanel) return;
+
+        const recommendationsMap = {
+            Vata: 'Vata → Recommend grounding, meditation, warm meals and consistent sleep.',
+            Pitta: 'Pitta → Recommend cooling activities, breathing exercises and relaxing routines.',
+            Kapha: 'Kapha → Recommend physical activity, energizing routines and stimulating exercises.'
+        };
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            let vata = 0, pitta = 0, kapha = 0;
+
+            for (let q = 1; q <= 6; q++) {
+                const checked = Array.from(form.querySelectorAll(`input[name="dq${q}"]:checked`));
+                if (!checked.length) {
+                    if (errorBox) errorBox.style.display = 'block';
+                    resultPanel.classList.remove('visible');
+                    return;
+                }
+                checked.forEach(inp => {
+                    if (inp.value === 'A') vata++;
+                    else if (inp.value === 'B') pitta++;
+                    else if (inp.value === 'C') kapha++;
+                });
+            }
+            if (errorBox) errorBox.style.display = 'none';
+
+            const scores = { Vata: vata, Pitta: pitta, Kapha: kapha };
+            const maxScore = Math.max(vata, pitta, kapha);
+            const winners = Object.keys(scores).filter(k => scores[k] === maxScore);
+
+            const catEl = document.getElementById('doshaResultCategory');
+            const headEl = document.getElementById('doshaResultHeading');
+            const pillsEl = document.getElementById('doshaScorePills');
+            const listEl = document.getElementById('doshaGuidanceList');
+            const ctaEl = document.getElementById('doshaPredictCta');
+
+            if (winners.length === 1) {
+                catEl.textContent = 'Dominant Dosha Tendency';
+                headEl.textContent = `${winners[0]} Dosha Dominant`;
+            } else if (winners.length === 2) {
+                catEl.textContent = 'Possible Dual-Dosha Tendency (Equal Top Scores)';
+                headEl.textContent = `${winners[0]}–${winners[1]} Dual-Dosha Balance`;
+            } else {
+                catEl.textContent = 'Balanced Tri-Dosha Tendency';
+                headEl.textContent = 'Tri-Dosha (Vata–Pitta–Kapha) Balance';
+            }
+
+            pillsEl.innerHTML = `
+                <span class="dosha-score-pill vata">Vata (A): ${vata}</span>
+                <span class="dosha-score-pill pitta">Pitta (B): ${pitta}</span>
+                <span class="dosha-score-pill kapha">Kapha (C): ${kapha}</span>
+            `;
+
+            listEl.innerHTML = winners.map(w => `<li>${recommendationsMap[w]}</li>`).join('');
+
+            if (ctaEl) {
+                const baseHref = ctaEl.getAttribute('href').split('?')[0];
+                ctaEl.setAttribute('href', `${baseHref}?dosha=${encodeURIComponent(winners[0])}`);
+            }
+
+            resultPanel.classList.add('visible');
+            resultPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+
+        if (resetBtn) {
+            resetBtn.addEventListener('click', () => {
+                form.reset();
+                if (errorBox) errorBox.style.display = 'none';
+                resultPanel.classList.remove('visible');
+            });
+        }
+    })();
+</script>
+{% endblock %}

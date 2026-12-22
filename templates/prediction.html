@@ -1,0 +1,739 @@
+{% extends "base.html" %}
+{% from "_anime_brain.html" import anime_brain %}
+
+{% block title %}Stress Prediction - Ayurvedic Stress Management{% endblock %}
+
+{% block content %}
+<section class="prediction-page">
+    <div class="prediction-container">
+        <!-- Prediction Form -->
+        <div class="prediction-form-card">
+            <div class="prediction-form-header">
+                <h1>
+                    <img src="https://img.icons8.com/fluency/48/brain.png" alt="" style="width: 40px; height: 40px; vertical-align: middle;">
+                    Stress Level Prediction
+                </h1>
+                <p>Enter your lifestyle details to receive personalized stress analysis and Ayurvedic recommendations</p>
+            </div>
+
+            <!-- Live Reactive Anime Brain Buddy -->
+            <div class="predict-mascot-banner">
+                <div class="predict-mascot-info">
+                    <p id="liveBrainMsg">Adjust your sleep, screen time, caffeine, and steps below—watch your anime brain react live!</p>
+                    <span class="predict-mascot-badge medium" id="liveBrainBadge">Live Preview: Moderate Load</span>
+                </div>
+                {{ anime_brain('medium', 'sm', 'livePredictBrain') }}
+            </div>
+            
+            <form method="POST" action="{{ url_for('prediction.predict') }}">
+                {{ form.hidden_tag() }}
+                
+                <div class="prediction-form-grid">
+                    <!-- Sleep Section -->
+                    <div class="form-section">
+                        <h3 class="form-section-title">
+                            <img src="https://img.icons8.com/fluency/48/sleep.png" alt="">
+                            Sleep Information
+                        </h3>
+                        
+                        <div class="form-group">
+                            <label class="form-label" for="sleep_duration">Sleep Duration (hours) <span>*</span></label>
+                            {{ form.sleep_duration(class="form-input", placeholder="e.g., 7.5", id="sleep_duration", step="0.5", min="0", max="24") }}
+                            {% if form.sleep_duration.errors %}
+                                {% for error in form.sleep_duration.errors %}
+                                    <div class="form-error">{{ error }}</div>
+                                {% endfor %}
+                            {% endif %}
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label" for="sleep_quality">Sleep Quality (0-10) <span>*</span></label>
+                            <div class="range-input-container">
+                                {% set sq_val = form.sleep_quality.data if form.sleep_quality.data is not none else 5 %}
+                                <input type="range" class="form-input range-input" min="0" max="10" value="{{ sq_val }}" step="1" id="sleep_quality_range">
+                                <input type="hidden" name="sleep_quality" value="{{ sq_val }}" id="sleep_quality_hidden">
+                                <div class="range-value">{{ sq_val }}</div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label" for="night_interruptions">Night Interruptions <span>*</span></label>
+                            {{ form.night_interruptions(class="form-input", placeholder="Number of times you wake up", id="night_interruptions", min="0", max="20") }}
+                        </div>
+                        
+                        <div class="time-input-group">
+                            <div class="form-group">
+                                <label class="form-label" for="bedtime_hour">Bedtime <span>*</span></label>
+                                <input type="hidden" name="bedtime" id="bedtime" value="{{ form.bedtime.data or '22:30' }}">
+                                <div class="ampm-time-picker" data-target="bedtime">
+                                    <select id="bedtime_hour" class="form-input ampm-hour" aria-label="Bedtime hour">
+                                        {% for h in range(1, 13) %}
+                                            <option value="{{ h }}" {% if h == 10 %}selected{% endif %}>{{ '%02d' % h }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <span class="ampm-colon">:</span>
+                                    <select id="bedtime_min" class="form-input ampm-min" aria-label="Bedtime minute">
+                                        {% for m in range(0, 60) %}
+                                            <option value="{{ '%02d' % m }}" {% if m == 30 %}selected{% endif %}>{{ '%02d' % m }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <select id="bedtime_period" class="form-input ampm-period" aria-label="Bedtime AM or PM">
+                                        <option value="AM">AM</option>
+                                        <option value="PM" selected>PM</option>
+                                    </select>
+                                </div>
+                                {% if form.bedtime.errors %}
+                                    {% for error in form.bedtime.errors %}
+                                        <div class="form-error">{{ error }}</div>
+                                    {% endfor %}
+                                {% endif %}
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label" for="wakeup_time_hour">Wake-up Time <span>*</span></label>
+                                <input type="hidden" name="wakeup_time" id="wakeup_time" value="{{ form.wakeup_time.data or '06:30' }}">
+                                <div class="ampm-time-picker" data-target="wakeup_time">
+                                    <select id="wakeup_time_hour" class="form-input ampm-hour" aria-label="Wake-up hour">
+                                        {% for h in range(1, 13) %}
+                                            <option value="{{ h }}" {% if h == 6 %}selected{% endif %}>{{ '%02d' % h }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <span class="ampm-colon">:</span>
+                                    <select id="wakeup_time_min" class="form-input ampm-min" aria-label="Wake-up minute">
+                                        {% for m in range(0, 60) %}
+                                            <option value="{{ '%02d' % m }}" {% if m == 30 %}selected{% endif %}>{{ '%02d' % m }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <select id="wakeup_time_period" class="form-input ampm-period" aria-label="Wake-up AM or PM">
+                                        <option value="AM" selected>AM</option>
+                                        <option value="PM">PM</option>
+                                    </select>
+                                </div>
+                                {% if form.wakeup_time.errors %}
+                                    {% for error in form.wakeup_time.errors %}
+                                        <div class="form-error">{{ error }}</div>
+                                    {% endfor %}
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Lifestyle Section -->
+                    <div class="form-section">
+                        <h3 class="form-section-title">
+                            <img src="https://img.icons8.com/fluency/48/walking.png" alt="">
+                            Lifestyle Factors
+                        </h3>
+                        
+                        <div class="form-group">
+                            <label class="form-label" for="caffeine_intake">Caffeine Intake (cups/day) <span>*</span></label>
+                            {{ form.caffeine_intake(class="form-input", placeholder="Coffee, tea, energy drinks", id="caffeine_intake", min="0", max="20") }}
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label" for="exercise_frequency">Exercise Frequency (days/week) <span>*</span></label>
+                            <div class="range-input-container">
+                                {% set ef_val = form.exercise_frequency.data if form.exercise_frequency.data is not none else 3 %}
+                                <input type="range" class="form-input range-input" min="0" max="7" value="{{ ef_val }}" step="1" id="exercise_frequency_range">
+                                <input type="hidden" name="exercise_frequency" value="{{ ef_val }}" id="exercise_frequency_hidden">
+                                <div class="range-value">{{ ef_val }}</div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label" for="screen_time">Screen Time Before Bed (minutes) <span>*</span></label>
+                            {{ form.screen_time(class="form-input", placeholder="Phone, TV, computer (0+ min)", id="screen_time", min="0") }}
+                            {% if form.screen_time.errors %}
+                                {% for error in form.screen_time.errors %}
+                                    <div class="form-error">{{ error }}</div>
+                                {% endfor %}
+                            {% endif %}
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label" for="steps_per_day">Steps Per Day <span>*</span></label>
+                            {{ form.steps_per_day(class="form-input", placeholder="Average daily steps", id="steps_per_day", min="0", max="50000") }}
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label" for="age">Age <span>*</span></label>
+                            {{ form.age(class="form-input", placeholder="Your age", id="age", min="10", max="120") }}
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="dosha">Ayurvedic Dosha Constitution</label>
+                            {{ form.dosha(class="form-input", id="dosha") }}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Food Diet, Daily Routine & Health Tracking Section -->
+                <div class="form-section" style="margin-top: var(--spacing-xl);">
+                    <h3 class="form-section-title">
+                        <img src="https://img.icons8.com/fluency/48/vegetarian-food.png" alt="">
+                        Food Diet, Daily Routine &amp; Health Tracking
+                        {% if tracker_days_count %}
+                        <span class="chart-badge" style="margin-left: auto;">Synced with {{ tracker_days_count }} Daily Stress Tracker Day(s)</span>
+                        {% endif %}
+                    </h3>
+                    <div class="prediction-form-grid">
+                        <div class="form-group">
+                            <label class="form-label" for="diet_habits">Daily Food &amp; Diet Pattern</label>
+                            {{ form.diet_habits(class="form-input", id="diet_habits") }}
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="food_diet_notes">Today's Meals / Food Items</label>
+                            {{ form.food_diet_notes(class="form-input", placeholder="e.g., 2 idlis, dal-roti, salad, 1 coffee", id="food_diet_notes") }}
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="water_intake_liters">Water Intake (Liters/day)</label>
+                            {{ form.water_intake_liters(class="form-input", placeholder="e.g., 2.5", id="water_intake_liters", step="0.25", min="0", max="10") }}
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="exercise_duration">Exercise Duration (min/day)</label>
+                            {{ form.exercise_duration(class="form-input", placeholder="e.g., 30", id="exercise_duration", min="0", max="300") }}
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="routine_consistency">Daily Routine &amp; Sleep-Wake Consistency</label>
+                            {{ form.routine_consistency(class="form-input", id="routine_consistency") }}
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="health_status">Health, Digestion &amp; Energy State</label>
+                            {{ form.health_status(class="form-input", id="health_status") }}
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="text-align: center; margin-top: var(--spacing-xl);">
+                    <button type="submit" class="btn btn-success btn-lg">
+                        <img src="https://img.icons8.com/fluency/48/crystal-ball.png" alt="" style="width: 24px; height: 24px;">
+                        Analyze My Stress Level
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Before Prediction: Live Input Breakdown Pie Chart -->
+        <div class="chart-card" id="inputChartCard">
+            <div class="chart-card-header">
+                <div>
+                    <h2>
+                        <img src="https://img.icons8.com/fluency/48/combo-chart.png" alt="" style="width: 28px; height: 28px;">
+                        Input Breakdown (Before Prediction)
+                    </h2>
+                    <p>Live distribution of all 10 lifestyle inputs by name, entered value, and percentage share</p>
+                </div>
+                <span class="chart-badge" id="inputChartStatus">Live Preview</span>
+            </div>
+            <div class="chart-layout">
+                <div class="chart-canvas-wrap">
+                    <canvas id="inputDistributionChart"></canvas>
+                </div>
+                <div class="chart-breakdown-list" id="inputBreakdownList"></div>
+            </div>
+        </div>
+        
+        <!-- Prediction Result -->
+        {% if prediction_result %}
+        <div class="prediction-result" id="predictionResultCard" data-bot-autoguide="true">
+            <div class="result-header"
+                 data-bot-guide
+                 data-bot-speech="Your predicted stress indicator is {{ prediction_result }} Stress Level.{% if dosha_result %} Your predicted Ayurvedic Dosha is {{ dosha_result.dosha }}. {{ dosha_result.care_tip }}{% endif %}">
+                <div style="margin-bottom: var(--spacing-md);">
+                    {{ anime_brain(prediction_result|lower, 'md', 'resultBrain') }}
+                </div>
+                <div class="result-level {{ prediction_result|lower }}">
+                    {{ prediction_result }} Stress Level
+                </div>
+                <p class="result-message">
+                    {% if prediction_result == 'Low' %}
+                        Excellent! Your lifestyle habits are promoting good mental health. Keep up the great work!
+                    {% elif prediction_result == 'Medium' %}
+                        Your stress levels are moderate. Some adjustments to your routine could help improve your wellbeing.
+                    {% else %}
+                        Your stress levels appear elevated. We recommend implementing Ayurvedic practices to restore balance.
+                    {% endif %}
+                </p>
+                {% if dosha_result %}
+                <div class="dosha-predict-pill-box">
+                    <span class="chart-badge" style="font-size: 0.9rem;">
+                        Predicted Dosha: <strong>{{ dosha_result.dosha }} ({{ dosha_result.element }})</strong>
+                        • Vata {{ dosha_result.scores.Vata }}% | Pitta {{ dosha_result.scores.Pitta }}% | Kapha {{ dosha_result.scores.Kapha }}%
+                    </span>
+                    <p style="margin: 0.45rem auto 0; max-width: 720px; font-size: 0.88rem; color: var(--gray-600);">
+                        {{ dosha_result.reason }} <em>(Source: {{ dosha_result.source }})</em>
+                    </p>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- After Prediction: Improved Parameters Pie Chart -->
+            {% if improvement_plan %}
+            <div class="output-chart-section"
+                 data-bot-guide
+                 data-bot-speech="After prediction, here are {{ improvement_plan.changed_count }} recommended parameter improvements: {% for item in improvement_plan['items'] %}{% if item.changed %}{{ item.name }} from {{ item.before_display }} to {{ item.after_display }}. {% endif %}{% endfor %}Click View Ayurvedic Recommendations to hear all herbs, yoga, and Indian meal plans.">
+                <h3>Recommended Parameter Improvements (After Prediction)</h3>
+                <p class="output-chart-subtitle">
+                    Predicted Outcome: <strong>{{ prediction_result }} Stress</strong>
+                    {% if prediction_probabilities %}({{ prediction_probabilities[prediction_result] }}% confidence{% if rule_adjusted %} — adjusted by lifestyle rules{% endif %}){% endif %}
+                    • <strong>{{ improvement_plan.changed_count }}</strong> parameter{{ '' if improvement_plan.changed_count == 1 else 's' }} to improve for Low Stress balance
+                </p>
+                <div class="chart-layout">
+                    <div class="chart-canvas-wrap">
+                        <canvas id="outputPredictionChart"></canvas>
+                    </div>
+                    <div class="chart-breakdown-list" id="outputBreakdownList"></div>
+                </div>
+            </div>
+            {% endif %}
+            
+            <div class="result-actions">
+                <a href="{{ url_for('prediction.recommendations', prediction_id=prediction_id) }}" class="btn btn-primary btn-lg">
+                    <img src="https://img.icons8.com/fluency/48/leaf.png" alt="" style="width: 24px; height: 24px;">
+                    View Ayurvedic Recommendations
+                </a>
+                <a href="{{ url_for('prediction.history') }}" class="btn btn-outline">
+                    <img src="https://img.icons8.com/fluency/48/time-machine.png" alt="" style="width: 20px; height: 20px;">
+                    View History
+                </a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/chart.umd.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/chartjs-plugin-datalabels.min.js') }}"></script>
+<script>
+    if (typeof Chart !== 'undefined' && typeof ChartDataLabels !== 'undefined') {
+        Chart.register(ChartDataLabels);
+    }
+
+    // Initialize range inputs with their display values
+    document.querySelectorAll('.range-input').forEach(input => {
+        const valueDisplay = input.parentNode.querySelector('.range-value');
+        const hidden = input.parentNode.querySelector('input[type="hidden"]');
+        if (valueDisplay) {
+            valueDisplay.textContent = input.value;
+            if (hidden) {
+                hidden.value = input.value;
+            }
+            input.addEventListener('input', () => {
+                valueDisplay.textContent = input.value;
+                if (hidden) {
+                    hidden.value = input.value;
+                }
+            });
+        }
+    });
+
+    function parseTimeToHours(timeStr) {
+        if (!timeStr || !timeStr.includes(':')) return 0;
+        const [h, m] = timeStr.split(':').map(Number);
+        if (isNaN(h) || isNaN(m)) return 0;
+        return h + (m / 60);
+    }
+
+    function format12Hour(timeStr) {
+        if (!timeStr || !timeStr.includes(':')) return '12:00 AM';
+        const [h24, m] = timeStr.split(':').map(Number);
+        if (isNaN(h24) || isNaN(m)) return timeStr;
+        const period = h24 >= 12 ? 'PM' : 'AM';
+        const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+        return `${String(h12).padStart(2, '0')}:${String(m).padStart(2, '0')} ${period}`;
+    }
+
+    function initAmPmPickers() {
+        document.querySelectorAll('.ampm-time-picker').forEach(picker => {
+            const targetId = picker.getAttribute('data-target');
+            const hidden = document.getElementById(targetId);
+            const hourSel = picker.querySelector('.ampm-hour');
+            const minSel = picker.querySelector('.ampm-min');
+            const periodSel = picker.querySelector('.ampm-period');
+            if (!hidden || !hourSel || !minSel || !periodSel) return;
+
+            // Hydrate from hidden 24-hour value (e.g. after POST)
+            if (hidden.value && hidden.value.includes(':')) {
+                const [h24, m] = hidden.value.split(':').map(Number);
+                if (!isNaN(h24) && !isNaN(m)) {
+                    const period = h24 >= 12 ? 'PM' : 'AM';
+                    const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+                    hourSel.value = String(h12);
+                    minSel.value = String(m).padStart(2, '0');
+                    periodSel.value = period;
+                }
+            }
+
+            const syncToHidden = () => {
+                let h = parseInt(hourSel.value, 10) || 12;
+                const m = minSel.value || '00';
+                const period = periodSel.value || 'AM';
+                if (period === 'AM' && h === 12) h = 0;
+                else if (period === 'PM' && h !== 12) h += 12;
+                hidden.value = `${String(h).padStart(2, '0')}:${m}`;
+                if (typeof updateInputPieChart === 'function') {
+                    updateInputPieChart();
+                }
+            };
+
+            hourSel.addEventListener('change', syncToHidden);
+            minSel.addEventListener('change', syncToHidden);
+            periodSel.addEventListener('change', syncToHidden);
+            syncToHidden();
+        });
+    }
+
+    const INPUT_FIELDS_META = [
+        { id: 'sleep_duration', name: 'Sleep Duration', max: 24, unit: 'hrs', color: '#2E7D32', isTime: false },
+        { id: 'sleep_quality_hidden', name: 'Sleep Quality', max: 10, unit: '/10', color: '#C9A227', isTime: false },
+        { id: 'night_interruptions', name: 'Night Interruptions', max: 20, unit: 'times', color: '#E07C4C', isTime: false },
+        { id: 'bedtime', name: 'Bedtime', max: 24, unit: 'hrs', color: '#5C6BC0', isTime: true },
+        { id: 'wakeup_time', name: 'Wake-up Time', max: 24, unit: 'hrs', color: '#26A69A', isTime: true },
+        { id: 'caffeine_intake', name: 'Caffeine Intake', max: 20, unit: 'cups', color: '#8B4513', isTime: false },
+        { id: 'exercise_frequency_hidden', name: 'Exercise Frequency', max: 7, unit: 'days/wk', color: '#4CAF50', isTime: false },
+        { id: 'screen_time', name: 'Screen Time', max: 1000, unit: 'min', color: '#722F37', isTime: false },
+        { id: 'steps_per_day', name: 'Steps Per Day', max: 50000, unit: 'steps', color: '#0288D1', isTime: false },
+        { id: 'age', name: 'Age', max: 120, unit: 'yrs', color: '#8E24AA', isTime: false }
+    ];
+
+    let inputPieChart = null;
+    let activeInputRows = [];
+
+    function getInputMetrics() {
+        const items = INPUT_FIELDS_META.map(meta => {
+            const el = document.getElementById(meta.id);
+            const rawStr = el ? el.value.trim() : '';
+            let numericVal = 0;
+            let displayVal = '0';
+
+            if (meta.isTime) {
+                numericVal = parseTimeToHours(rawStr);
+                displayVal = rawStr ? `${format12Hour(rawStr)} (${numericVal.toFixed(1)}h)` : '12:00 AM (0h)';
+            } else {
+                numericVal = rawStr !== '' ? Math.max(0, parseFloat(rawStr) || 0) : 0;
+                const formatted = Number.isInteger(numericVal) ? numericVal.toLocaleString() : numericVal.toFixed(1);
+                displayVal = `${formatted} ${meta.unit}`;
+            }
+
+            const normalized = Math.min(numericVal / meta.max, 1);
+            return {
+                ...meta,
+                rawStr,
+                numericVal,
+                displayVal,
+                normalized
+            };
+        });
+
+        const totalNorm = items.reduce((acc, it) => acc + it.normalized, 0);
+        return items.map(it => ({
+            ...it,
+            percent: totalNorm > 0 ? (it.normalized / totalNorm) * 100 : 0
+        }));
+    }
+
+    function renderBreakdownList(containerId, items) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        container.innerHTML = items.map(item => `
+            <div class="chart-breakdown-item">
+                <span class="chart-swatch" style="background:${item.color};"></span>
+                <span class="chart-item-name">
+                    ${item.name}
+                    ${item.deltaText ? `<span class="chart-item-delta ${item.changed ? 'changed' : 'unchanged'}">${item.deltaText}</span>` : ''}
+                </span>
+                <span class="chart-item-value">${item.displayVal}</span>
+                <span class="chart-item-percent">${item.percent.toFixed(1)}%</span>
+            </div>
+        `).join('');
+    }
+
+    let quickPredictTimer = null;
+    let quickPredictSeq = 0;
+
+    function applyLiveBrainMood(mood, sourceNote) {
+        const stage = document.getElementById('livePredictBrain');
+        if (!stage) return;
+
+        const metaMap = {
+            low: {
+                msg: sourceNote || 'Great sleep & lifestyle balance! Click Analyze below for your full AI prediction.',
+                badge: 'AI Preview: Low Stress (Calm Zen)',
+                particles: ['✨', '🪷', '🌿', '💫']
+            },
+            medium: {
+                msg: sourceNote || 'Moderate daily load detected. Adjust sliders or click Analyze for personalized improvements.',
+                badge: 'AI Preview: Medium Stress',
+                particles: ['💭', '💧', '⏳', '✨']
+            },
+            high: {
+                msg: sourceNote || 'High strain signals detected. Submit to get soothing Ayurvedic remedies!',
+                badge: 'AI Preview: High Stress Alert',
+                particles: ['⚡', '💢', '🔥', '💧']
+            }
+        };
+        const cfg = metaMap[mood] || metaMap.medium;
+
+        stage.classList.remove('anime-mood-low', 'anime-mood-medium', 'anime-mood-high', 'anime-mood-calm');
+        stage.classList.add('anime-mood-' + mood);
+        const fillEl = stage.querySelector('.anime-brain-fill');
+        if (fillEl) fillEl.setAttribute('fill', `url(#livePredictBrain-grad-${mood})`);
+        const pEls = stage.querySelectorAll('.anime-particle');
+        cfg.particles.forEach((s, i) => { if (pEls[i]) pEls[i].textContent = s; });
+
+        const mEl = document.getElementById('liveBrainMsg');
+        const bEl = document.getElementById('liveBrainBadge');
+        if (mEl) mEl.textContent = cfg.msg;
+        if (bEl) {
+            bEl.textContent = cfg.badge;
+            bEl.className = 'predict-mascot-badge ' + mood;
+        }
+    }
+
+    function updateLiveBrainMascot() {
+        const sdRaw = document.getElementById('sleep_duration')?.value.trim();
+        const sqRaw = document.getElementById('sleep_quality_hidden')?.value.trim();
+        const cafRaw = document.getElementById('caffeine_intake')?.value.trim();
+        const efRaw = document.getElementById('exercise_frequency_hidden')?.value.trim();
+        const scrRaw = document.getElementById('screen_time')?.value.trim();
+        const niRaw = document.getElementById('night_interruptions')?.value.trim();
+        const stepsRaw = document.getElementById('steps_per_day')?.value.trim();
+        const ageRaw = document.getElementById('age')?.value.trim();
+        const bedRaw = document.getElementById('bedtime')?.value.trim();
+        const wakeRaw = document.getElementById('wakeup_time')?.value.trim();
+
+        const sq = parseFloat(sqRaw || '5');
+        const ef = parseFloat(efRaw || '3');
+        const sd = parseFloat(sdRaw || '7');
+        const caf = parseFloat(cafRaw || '1');
+        const scr = parseFloat(scrRaw || '60');
+        const ni = parseFloat(niRaw || '1');
+
+        let stressScore = 0;
+        if (sd < 6) stressScore += 2;
+        else if (sd < 7) stressScore += 1;
+        if (sq <= 3) stressScore += 2;
+        else if (sq <= 6) stressScore += 1;
+        if (caf >= 4) stressScore += 2;
+        else if (caf >= 2) stressScore += 1;
+        if (scr >= 120) stressScore += 2;
+        else if (scr > 45) stressScore += 1;
+        if (ef <= 1) stressScore += 1;
+        if (ni >= 3) stressScore += 1;
+
+        const heuristicMood = (stressScore >= 5 || (sq === 0 && ef === 0))
+            ? 'high'
+            : (stressScore >= 2 ? 'medium' : 'low');
+
+        const allFilled = [sdRaw, sqRaw, cafRaw, efRaw, scrRaw, niRaw, stepsRaw, ageRaw, bedRaw, wakeRaw]
+            .every(v => v !== undefined && v !== '');
+
+        if (!allFilled) {
+            applyLiveBrainMood(heuristicMood, 'Fill all 10 inputs for a live AI model preview as you type.');
+            return;
+        }
+
+        clearTimeout(quickPredictTimer);
+        const mySeq = ++quickPredictSeq;
+        quickPredictTimer = setTimeout(async () => {
+            try {
+                const resp = await fetch('{{ url_for("prediction.quick_predict") }}', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        sleep_duration: parseFloat(sdRaw),
+                        sleep_quality: parseInt(sqRaw, 10),
+                        caffeine_intake: parseInt(cafRaw, 10),
+                        exercise_frequency: parseInt(efRaw, 10),
+                        exercise_duration: parseInt(document.getElementById('exercise_duration')?.value || '30', 10),
+                        water_intake_liters: parseFloat(document.getElementById('water_intake_liters')?.value || '2.0'),
+                        screen_time: parseInt(scrRaw, 10),
+                        age: parseInt(ageRaw, 10),
+                        night_interruptions: parseInt(niRaw, 10),
+                        steps_per_day: parseInt(stepsRaw, 10),
+                        bedtime: bedRaw,
+                        wakeup_time: wakeRaw,
+                        diet_habits: document.getElementById('diet_habits')?.value || '',
+                        food_diet_notes: document.getElementById('food_diet_notes')?.value || '',
+                        routine_consistency: document.getElementById('routine_consistency')?.value || '',
+                        health_status: document.getElementById('health_status')?.value || ''
+                    })
+                });
+                if (!resp.ok || mySeq !== quickPredictSeq) return;
+                const data = await resp.json();
+                if (data && data.stress_level) {
+                    const m = String(data.stress_level).toLowerCase();
+                    const conf = data.probabilities && data.probabilities[data.stress_level]
+                        ? ` (${data.probabilities[data.stress_level]}% model confidence)`
+                        : '';
+                    const doshaTxt = data.dosha ? ` • Predicted Dosha: ${data.dosha}` : '';
+                    applyLiveBrainMood(
+                        m,
+                        `Live XGBoost prediction: ${data.stress_level} Stress${conf}${doshaTxt}. Click Analyze to save & get remedies.`
+                    );
+                }
+            } catch (e) {
+                applyLiveBrainMood(heuristicMood);
+            }
+        }, 320);
+    }
+
+    function updateInputPieChart() {
+        updateLiveBrainMascot();
+        const metrics = getInputMetrics();
+        renderBreakdownList('inputBreakdownList', metrics);
+
+        const activeMetrics = metrics.filter(m => m.percent > 0);
+        const statusEl = document.getElementById('inputChartStatus');
+        if (statusEl) {
+            const filledCount = metrics.filter(m => m.rawStr !== '' && m.numericVal > 0).length;
+            statusEl.textContent = `${filledCount} / ${metrics.length} Inputs Active`;
+        }
+
+        const canvas = document.getElementById('inputDistributionChart');
+        if (!canvas || typeof Chart === 'undefined') return;
+
+        activeInputRows = activeMetrics;
+        const labels = activeInputRows.map(m => m.name);
+        const data = activeInputRows.map(m => Number(m.percent.toFixed(1)));
+        const colors = activeInputRows.map(m => m.color);
+
+        if (inputPieChart) {
+            inputPieChart.data.labels = labels;
+            inputPieChart.data.datasets[0].data = data;
+            inputPieChart.data.datasets[0].backgroundColor = colors;
+            inputPieChart.update();
+            return;
+        }
+
+        inputPieChart = new Chart(canvas.getContext('2d'), {
+            type: 'pie',
+            data: {
+                labels: labels,
+                datasets: [{
+                    data: data,
+                    backgroundColor: colors,
+                    borderColor: '#FFFFFF',
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: (ctx) => {
+                                const row = activeInputRows[ctx.dataIndex];
+                                if (!row) return '';
+                                return `${row.name}: ${row.displayVal} (${row.percent.toFixed(1)}%)`;
+                            }
+                        }
+                    },
+                    datalabels: {
+                        color: '#FFFFFF',
+                        font: { weight: 'bold', size: 11 },
+                        textStrokeColor: 'rgba(0, 0, 0, 0.35)',
+                        textStrokeWidth: 2,
+                        display: 'auto',
+                        formatter: (val, ctx) => {
+                            const row = activeInputRows[ctx.dataIndex];
+                            if (!row || val < 6) return '';
+                            return `${row.name}\n${row.displayVal} (${val.toFixed(1)}%)`;
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // Bind live input listeners to all form inputs
+    INPUT_FIELDS_META.forEach(meta => {
+        const el = document.getElementById(meta.id);
+        if (el) {
+            el.addEventListener('input', updateInputPieChart);
+            el.addEventListener('change', updateInputPieChart);
+        }
+    });
+    const sleepRange = document.getElementById('sleep_quality_range');
+    const exerciseRange = document.getElementById('exercise_frequency_range');
+    if (sleepRange) sleepRange.addEventListener('input', updateInputPieChart);
+    if (exerciseRange) exerciseRange.addEventListener('input', updateInputPieChart);
+
+    initAmPmPickers();
+    updateInputPieChart();
+
+    {% if prediction_result and improvement_plan %}
+    (function renderOutputPieChart() {
+        const plan = {{ improvement_plan | tojson }};
+        const outputItems = (plan.items || []).map(item => ({
+            name: item.name,
+            color: item.color,
+            percent: Number(item.percent || 0),
+            changed: Boolean(item.changed),
+            deltaText: item.delta_display,
+            beforeDisplay: item.before_display,
+            afterDisplay: item.after_display,
+            displayVal: item.changed
+                ? `${item.before_display} → ${item.after_display}`
+                : item.after_display
+        }));
+
+        renderBreakdownList('outputBreakdownList', outputItems);
+
+        const activeOutputRows = outputItems.filter(i => i.percent > 0);
+        const outCanvas = document.getElementById('outputPredictionChart');
+        if (!outCanvas || typeof Chart === 'undefined') return;
+
+        new Chart(outCanvas.getContext('2d'), {
+            type: 'pie',
+            data: {
+                labels: activeOutputRows.map(i => i.name),
+                datasets: [{
+                    data: activeOutputRows.map(i => i.percent),
+                    backgroundColor: activeOutputRows.map(i => i.color),
+                    borderColor: '#FFFFFF',
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: (ctx) => {
+                                const row = activeOutputRows[ctx.dataIndex];
+                                if (!row) return '';
+                                return `${row.name}: ${row.displayVal} [${row.deltaText}] (${row.percent.toFixed(1)}%)`;
+                            }
+                        }
+                    },
+                    datalabels: {
+                        color: '#FFFFFF',
+                        font: { weight: 'bold', size: 11 },
+                        textStrokeColor: 'rgba(0, 0, 0, 0.35)',
+                        textStrokeWidth: 2,
+                        display: 'auto',
+                        formatter: (val, ctx) => {
+                            const row = activeOutputRows[ctx.dataIndex];
+                            if (!row || val < 6) return '';
+                            return `${row.name}\n${row.afterDisplay} (${val.toFixed(1)}%)`;
+                        }
+                    }
+                }
+            }
+        });
+
+        const resultCard = document.getElementById('predictionResultCard');
+        if (resultCard) {
+            resultCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    })();
+    {% endif %}
+</script>
+{% endblock %}

@@ -1,0 +1,98 @@
+<!-- Cartoon Female AI Wellness Guide Bot -->
+<div class="ai-bot-dock dock-bottom-right bubble-collapsed" id="aiBotDock" aria-live="polite">
+    <!-- Text Box Above Bot's Head -->
+    <div class="ai-bot-bubble collapsed" id="aiBotBubble">
+        <div class="ai-bot-bubble-header">
+            <span class="ai-bot-name">✨ Aria • AI Voice Guide</span>
+            <div class="ai-bot-header-right">
+                <span class="ai-bot-progress" id="aiBotProgress"></span>
+                <button type="button" class="bot-bubble-close-btn" id="botHideBubbleBtn" title="Hide text box" aria-label="Hide text box">✕</button>
+            </div>
+        </div>
+        <div class="ai-bot-bubble-text" id="aiBotText">How can I help you?</div>
+
+        <!-- Voice Controls (Play, Pause, Prev, Next, Start From Cursor) -->
+        <div class="ai-bot-controls" id="aiBotControls">
+            <button type="button" class="bot-ctrl-btn" id="botPrevBtn" title="Previous recommendation" aria-label="Previous">⏮</button>
+            <button type="button" class="bot-ctrl-btn primary" id="botPlayPauseBtn" title="Play / Pause voice guide">
+                ▶ Play
+            </button>
+            <button type="button" class="bot-ctrl-btn" id="botNextBtn" title="Next recommendation" aria-label="Next">⏭</button>
+            <button type="button" class="bot-ctrl-btn cursor-btn" id="botFromCursorBtn" title="Start speaking from where your cursor points (Shortcut: G)">
+                🎯 From Cursor
+            </button>
+            <button type="button" class="bot-ctrl-btn" id="botStopBtn" title="Stop voice guide" aria-label="Stop">⏹</button>
+        </div>
+    </div>
+
+    <!-- Cute Cartoon Bot Character + Reopen Chip (shown only when text box is hidden) -->
+    <div class="ai-bot-avatar-row">
+        <button type="button" class="bot-bubble-mini-toggle" id="botToggleBubbleBtn" title="Show text box" aria-label="Show text box">💬</button>
+
+        <button type="button" class="ai-bot-character" id="aiBotCharacter" title="Click to Speak / Pause • Drag anywhere or double-click to switch Side/Bottom" aria-label="AI Voice Guide Bot">
+            <svg class="ai-bot-svg" viewBox="0 0 140 138" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="botBodyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#FFFFFF"/>
+                        <stop offset="100%" stop-color="#E0F2FE"/>
+                    </linearGradient>
+                    <linearGradient id="botBlueGlow" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#38BDF8"/>
+                        <stop offset="100%" stop-color="#0D9488"/>
+                    </linearGradient>
+                </defs>
+
+                <!-- Antenna -->
+                <line x1="70" y1="24" x2="70" y2="11" stroke="#0F3D4C" stroke-width="3.5" stroke-linecap="round"/>
+                <circle class="bot-antenna-tip" cx="70" cy="9" r="6" fill="url(#botBlueGlow)" stroke="#0F3D4C" stroke-width="2.5"/>
+
+                <!-- Left & Right Glowing Ocean-Blue Headphone Ears -->
+                <rect x="14" y="42" width="14" height="32" rx="7" fill="url(#botBlueGlow)" stroke="#0F3D4C" stroke-width="3"/>
+                <rect x="112" y="42" width="14" height="32" rx="7" fill="url(#botBlueGlow)" stroke="#0F3D4C" stroke-width="3"/>
+                <ellipse cx="19" cy="58" rx="2.5" ry="8" fill="#E0F7FA" opacity="0.9"/>
+                <ellipse cx="121" cy="58" rx="2.5" ry="8" fill="#E0F7FA" opacity="0.9"/>
+
+                <!-- Cute Bow / Hair Clip Accent in Matching Interface Blue/Teal -->
+                <path d="M98,27 Q108,18 112,28 Q105,34 98,27 Z" fill="#0D9488" stroke="#0F3D4C" stroke-width="2"/>
+                <path d="M98,27 Q90,17 86,27 Q92,34 98,27 Z" fill="#38BDF8" stroke="#0F3D4C" stroke-width="2"/>
+                <circle cx="98" cy="27" r="3" fill="#F0FDFA" stroke="#0F3D4C" stroke-width="1.5"/>
+
+                <!-- Head Shell -->
+                <rect x="24" y="24" width="92" height="66" rx="26" fill="url(#botBodyGrad)" stroke="#0F3D4C" stroke-width="3.5"/>
+
+                <!-- Dark Visor Screen -->
+                <rect x="33" y="34" width="74" height="46" rx="16" fill="#0B2B36"/>
+
+                <!-- Happy Curved Cartoon Eyes -->
+                <path class="bot-eye" d="M44,53 Q52,43 60,53" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+                <path class="bot-eye" d="M80,53 Q88,43 96,53" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+
+                <!-- Soft Aqua Cheek Marks -->
+                <ellipse cx="44" cy="64" rx="5.5" ry="2.8" fill="#5EEAD4" opacity="0.85"/>
+                <ellipse cx="96" cy="64" rx="5.5" ry="2.8" fill="#5EEAD4" opacity="0.85"/>
+
+                <!-- Cute Smile / Speaking Mouth -->
+                <path class="bot-mouth-smile" d="M62,62 Q70,71 78,62 Z" fill="#7DD3FC"/>
+                <ellipse class="bot-mouth-talk" cx="70" cy="64" rx="7" ry="5" fill="#7DD3FC"/>
+
+                <!-- Neck & Body -->
+                <rect x="61" y="89" width="18" height="7" rx="3" fill="#0F3D4C"/>
+                <rect x="40" y="94" width="60" height="36" rx="16" fill="url(#botBodyGrad)" stroke="#0F3D4C" stroke-width="3.5"/>
+
+                <!-- Heart Emblem on Chest -->
+                <path d="M70,119 C70,119 59,112 59,106 C59,102.5 62,100 65.5,100 C67.7,100 69.3,101.2 70,102.8 C70.7,101.2 72.3,100 74.5,100 C78,100 81,102.5 81,106 C81,112 70,119 70,119 Z"
+                      fill="url(#botBlueGlow)" stroke="#0F3D4C" stroke-width="1.8"/>
+
+                <!-- Left Arm -->
+                <path d="M40,103 Q26,112 31,123" fill="none" stroke="#0F3D4C" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="31" cy="123" r="6" fill="#FFFFFF" stroke="#0F3D4C" stroke-width="3"/>
+
+                <!-- Right Waving Hand -->
+                <g class="bot-wave-arm">
+                    <path d="M100,103 Q116,96 118,82" fill="none" stroke="#0F3D4C" stroke-width="4" stroke-linecap="round"/>
+                    <circle cx="118" cy="80" r="6.5" fill="#FFFFFF" stroke="#0F3D4C" stroke-width="3"/>
+                </g>
+            </svg>
+        </button>
+    </div>
+</div>

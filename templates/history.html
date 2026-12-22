@@ -1,0 +1,499 @@
+{% extends "base.html" %}
+{% from "_anime_brain.html" import anime_brain %}
+
+{% block title %}Prediction History - Ayurvedic Stress Management{% endblock %}
+
+{% block content %}
+<section class="history-page">
+    <div class="history-container">
+        <div class="history-header page-header-with-mascot">
+            <div>
+                <h1>
+                    <img src="https://img.icons8.com/fluency/48/time-machine.png" alt="" style="width: 40px; height: 40px; vertical-align: middle;">
+                    Your Prediction History
+                </h1>
+                <p>Track your stress patterns over time and monitor your wellness journey</p>
+            </div>
+            {% set latest_mood = (predictions[0].stress_level|lower) if predictions else 'low' %}
+            {{ anime_brain(latest_mood, 'sm', 'historyBrain') }}
+        </div>
+        
+        <!-- Statistics Overview -->
+        <div class="stats-overview">
+            <div class="stats-card">
+                <div class="stats-card-icon total">
+                    <img src="https://img.icons8.com/fluency/48/combo-chart.png" alt="Total">
+                </div>
+                <div class="stats-card-value total">{{ stats.total }}</div>
+                <div class="stats-card-label">Total Predictions</div>
+            </div>
+            
+            <div class="stats-card">
+                <div class="stats-card-icon low">
+                    <img src="https://img.icons8.com/fluency/48/smiling.png" alt="Low">
+                </div>
+                <div class="stats-card-value low">{{ stats.low }}</div>
+                <div class="stats-card-label">Low Stress</div>
+            </div>
+            
+            <div class="stats-card">
+                <div class="stats-card-icon medium">
+                    <img src="https://img.icons8.com/fluency/48/neutral-emoticon.png" alt="Medium">
+                </div>
+                <div class="stats-card-value medium">{{ stats.medium }}</div>
+                <div class="stats-card-label">Medium Stress</div>
+            </div>
+            
+            <div class="stats-card">
+                <div class="stats-card-icon high">
+                    <img src="https://img.icons8.com/fluency/48/sad.png" alt="High">
+                </div>
+                <div class="stats-card-value high">{{ stats.high }}</div>
+                <div class="stats-card-label">High Stress</div>
+            </div>
+        </div>
+        
+        <!-- Overall History Pie Chart -->
+        {% if stats.total > 0 %}
+        <div class="chart-card" style="margin-bottom: var(--spacing-xl);">
+            <div class="chart-card-header">
+                <div>
+                    <h2>
+                        <img src="https://img.icons8.com/fluency/48/combo-chart.png" alt="" style="width: 28px; height: 28px;">
+                        Overall Stress History Distribution
+                    </h2>
+                    <p>Counts and percentages across all {{ stats.total }} recorded predictions</p>
+                </div>
+                <div style="display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap;">
+                    <span class="chart-badge">{{ stats.total }} Total</span>
+                    <a href="{{ url_for('prediction.export_history') }}" class="btn btn-sm btn-outline">
+                        Export CSV
+                    </a>
+                </div>
+            </div>
+            <div class="chart-layout">
+                <div class="chart-canvas-wrap">
+                    <canvas id="historyOverviewChart"></canvas>
+                </div>
+                <div class="chart-breakdown-list" id="historyOverviewBreakdown"></div>
+            </div>
+        </div>
+
+        <!-- Stress & Sleep Trend Line Chart -->
+        <div class="chart-card" style="margin-bottom: var(--spacing-xl);">
+            <div class="chart-card-header">
+                <div>
+                    <h2>
+                        <img src="https://img.icons8.com/fluency/48/statistics.png" alt="" style="width: 28px; height: 28px;">
+                        Stress &amp; Sleep Trend Over Time
+                    </h2>
+                    <p>Track how your stress level (1=Low, 2=Medium, 3=High) and sleep duration evolve</p>
+                </div>
+                <span class="chart-badge">Chronological</span>
+            </div>
+            <div style="position: relative; width: 100%; height: 280px;">
+                <canvas id="historyTrendChart"></canvas>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- History Table -->
+        {% if predictions %}
+        <div class="history-table-container">
+            <table class="history-table">
+                <thead>
+                    <tr>
+                        <th>Date & Time</th>
+                        <th>Sleep</th>
+                        <th>Exercise</th>
+                        <th>Caffeine</th>
+                        <th>Screen Time</th>
+                        <th>Dosha</th>
+                        <th>Stress Level</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for prediction in predictions %}
+                    <tr>
+                        <td>
+                            <div style="font-weight: 500;">{{ prediction.created_at.strftime('%b %d, %Y') }}</div>
+                            <div style="font-size: 0.85rem; color: var(--gray-500);">{{ prediction.created_at.strftime('%I:%M %p') }}</div>
+                        </td>
+                        <td>
+                            <div>{{ prediction.input_data.sleep_duration }}h</div>
+                            <div style="font-size: 0.85rem; color: var(--gray-500);">Quality: {{ prediction.input_data.sleep_quality }}/10</div>
+                        </td>
+                        <td>{{ prediction.input_data.exercise_frequency }} days/week</td>
+                        <td>{{ prediction.input_data.caffeine_intake }} cups</td>
+                        <td>{{ prediction.input_data.screen_time }} min</td>
+                        <td>
+                            <span class="chart-badge">{{ prediction.input_data.get('predicted_dosha') or prediction.input_data.get('dosha') or 'Auto' }}</span>
+                        </td>
+                        <td>
+                            <span class="stress-badge {{ prediction.stress_level|lower }}">
+                                {% if prediction.stress_level == 'Low' %}
+                                    <img src="https://img.icons8.com/fluency/48/smiling.png" alt="" style="width: 16px; height: 16px;">
+                                {% elif prediction.stress_level == 'Medium' %}
+                                    <img src="https://img.icons8.com/fluency/48/neutral-emoticon.png" alt="" style="width: 16px; height: 16px;">
+                                {% else %}
+                                    <img src="https://img.icons8.com/fluency/48/sad.png" alt="" style="width: 16px; height: 16px;">
+                                {% endif %}
+                                {{ prediction.stress_level }}
+                            </span>
+                        </td>
+                        <td>
+                            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
+                                <button type="button" class="btn btn-sm btn-primary view-history-charts-btn" data-pred-id="{{ prediction.id }}">
+                                    <img src="https://img.icons8.com/fluency/48/combo-chart.png" alt="" style="width: 16px; height: 16px;">
+                                    Pie Charts
+                                </button>
+                                <a href="{{ url_for('prediction.recommendations', prediction_id=prediction.id) }}" class="btn btn-sm btn-outline">
+                                    <img src="https://img.icons8.com/fluency/48/leaf.png" alt="" style="width: 16px; height: 16px;">
+                                    View
+                                </a>
+                                <form method="POST" action="{{ url_for('prediction.delete_prediction', prediction_id=prediction.id) }}" onsubmit="return confirm('Delete this prediction from your history?');" style="display: inline;">
+                                    <button type="submit" class="btn btn-sm" style="background: rgba(244, 67, 54, 0.1); color: #C62828; border: 1px solid rgba(244, 67, 54, 0.3);">
+                                        Delete
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="history-table-container">
+            <div class="history-empty">
+                <div class="history-empty-icon">
+                    <img src="https://img.icons8.com/fluency/48/empty-box.png" alt="No data">
+                </div>
+                <h3>No Predictions Yet</h3>
+                <p>You haven't made any stress predictions yet. Start by analyzing your current stress levels.</p>
+                <a href="{{ url_for('prediction.predict') }}" class="btn btn-primary">
+                    <img src="https://img.icons8.com/fluency/48/brain.png" alt="" style="width: 20px; height: 20px;">
+                    Make Your First Prediction
+                </a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Per-Prediction Pie Chart Modal -->
+<div class="chart-modal-backdrop" id="historyChartModal">
+    <div class="chart-modal">
+        <div class="chart-modal-header">
+            <div>
+                <h2 id="modalChartTitle" style="margin: 0; color: var(--earth-brown);">Prediction Pie Charts</h2>
+                <p id="modalChartSubtitle" style="margin: 0; color: var(--gray-500); font-size: 0.9rem;"></p>
+            </div>
+            <button type="button" class="chart-modal-close" id="closeHistoryChartModal" aria-label="Close">×</button>
+        </div>
+
+        <div style="margin-bottom: var(--spacing-xl);">
+            <h3 style="color: var(--earth-brown); margin-bottom: var(--spacing-md);">Inputs Breakdown (Before Prediction)</h3>
+            <div class="chart-layout">
+                <div class="chart-canvas-wrap">
+                    <canvas id="modalInputChart"></canvas>
+                </div>
+                <div class="chart-breakdown-list" id="modalInputBreakdown"></div>
+            </div>
+        </div>
+
+        <div class="output-chart-section" style="margin: 0;">
+            <h3>Recommended Parameter Improvements (After Prediction)</h3>
+            <p class="output-chart-subtitle" id="modalOutputSubtitle"></p>
+            <div class="chart-layout">
+                <div class="chart-canvas-wrap">
+                    <canvas id="modalOutputChart"></canvas>
+                </div>
+                <div class="chart-breakdown-list" id="modalOutputBreakdown"></div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/chart.umd.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/chartjs-plugin-datalabels.min.js') }}"></script>
+<script>
+    if (typeof Chart !== 'undefined' && typeof ChartDataLabels !== 'undefined') {
+        Chart.register(ChartDataLabels);
+    }
+
+    function renderBreakdownList(containerId, items) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        container.innerHTML = items.map(item => `
+            <div class="chart-breakdown-item">
+                <span class="chart-swatch" style="background:${item.color};"></span>
+                <span class="chart-item-name">
+                    ${item.name}
+                    ${item.deltaText ? `<span class="chart-item-delta ${item.changed ? 'changed' : 'unchanged'}">${item.deltaText}</span>` : ''}
+                </span>
+                <span class="chart-item-value">${item.displayVal}</span>
+                <span class="chart-item-percent">${item.percent.toFixed(1)}%</span>
+            </div>
+        `).join('');
+    }
+
+    {% if stats.total > 0 %}
+    (function renderHistoryOverview() {
+        const total = {{ stats.total }};
+        const rows = [
+            { name: 'Low Stress', count: {{ stats.low }}, color: '#4CAF50' },
+            { name: 'Medium Stress', count: {{ stats.medium }}, color: '#FF9800' },
+            { name: 'High Stress', count: {{ stats.high }}, color: '#F44336' }
+        ].map(r => ({
+            ...r,
+            displayVal: `${r.count} prediction${r.count === 1 ? '' : 's'}`,
+            percent: total > 0 ? (r.count / total) * 100 : 0
+        }));
+
+        renderBreakdownList('historyOverviewBreakdown', rows);
+
+        const activeRows = rows.filter(r => r.count > 0);
+        const canvas = document.getElementById('historyOverviewChart');
+        if (!canvas || typeof Chart === 'undefined') return;
+
+        new Chart(canvas.getContext('2d'), {
+            type: 'pie',
+            data: {
+                labels: activeRows.map(r => r.name),
+                datasets: [{
+                    data: activeRows.map(r => Number(r.percent.toFixed(1))),
+                    backgroundColor: activeRows.map(r => r.color),
+                    borderColor: '#FFFFFF',
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: (ctx) => {
+                                const row = activeRows[ctx.dataIndex];
+                                return row ? `${row.name}: ${row.displayVal} (${row.percent.toFixed(1)}%)` : '';
+                            }
+                        }
+                    },
+                    datalabels: {
+                        color: '#FFFFFF',
+                        font: { weight: 'bold', size: 12 },
+                        textStrokeColor: 'rgba(0, 0, 0, 0.35)',
+                        textStrokeWidth: 2,
+                        display: 'auto',
+                        formatter: (val, ctx) => {
+                            const row = activeRows[ctx.dataIndex];
+                            if (!row || val < 5) return '';
+                            return `${row.name}\n${row.count} (${val.toFixed(1)}%)`;
+                        }
+                    }
+                }
+            }
+        });
+    })();
+    {% endif %}
+
+    const HISTORY_RECORDS = {{ history_charts | default([]) | tojson }};
+
+    (function renderTrendChart() {
+        const canvas = document.getElementById('historyTrendChart');
+        if (!canvas || typeof Chart === 'undefined' || !HISTORY_RECORDS.length) return;
+
+        const chronological = [...HISTORY_RECORDS].reverse();
+        const levelScore = { Low: 1, Medium: 2, High: 3 };
+        const labels = chronological.map(r => r.created_at);
+        const stressSeries = chronological.map(r => levelScore[r.stress_level] || 2);
+        const sleepSeries = chronological.map(r => Number((r.input_data && r.input_data.sleep_duration) || 0));
+
+        new Chart(canvas.getContext('2d'), {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [
+                    {
+                        label: 'Stress Level (1=Low, 2=Med, 3=High)',
+                        data: stressSeries,
+                        borderColor: '#E07C4C',
+                        backgroundColor: 'rgba(224, 124, 76, 0.16)',
+                        tension: 0.3,
+                        fill: true,
+                        yAxisID: 'yStress',
+                        pointRadius: 5
+                    },
+                    {
+                        label: 'Sleep Duration (hrs)',
+                        data: sleepSeries,
+                        borderColor: '#2E7D32',
+                        backgroundColor: 'rgba(46, 125, 50, 0.12)',
+                        tension: 0.3,
+                        yAxisID: 'ySleep',
+                        pointRadius: 5
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    datalabels: { display: false },
+                    legend: { position: 'top' }
+                },
+                scales: {
+                    yStress: {
+                        type: 'linear',
+                        position: 'left',
+                        min: 0.5,
+                        max: 3.5,
+                        ticks: {
+                            stepSize: 1,
+                            callback: v => ({ 1: 'Low', 2: 'Medium', 3: 'High' }[v] || '')
+                        },
+                        title: { display: true, text: 'Stress Level' }
+                    },
+                    ySleep: {
+                        type: 'linear',
+                        position: 'right',
+                        min: 0,
+                        max: 12,
+                        grid: { drawOnChartArea: false },
+                        title: { display: true, text: 'Sleep (hrs)' }
+                    }
+                }
+            }
+        });
+    })();
+    const INPUT_META = [
+        { key: 'sleep_duration', name: 'Sleep Duration', max: 24, unit: 'hrs', color: '#2E7D32', isTime: false },
+        { key: 'sleep_quality', name: 'Sleep Quality', max: 10, unit: '/10', color: '#C9A227', isTime: false },
+        { key: 'night_interruptions', name: 'Night Interruptions', max: 20, unit: 'times', color: '#E07C4C', isTime: false },
+        { key: 'bedtime', name: 'Bedtime', max: 24, unit: 'hrs', color: '#5C6BC0', isTime: true },
+        { key: 'wakeup_time', name: 'Wake-up Time', max: 24, unit: 'hrs', color: '#26A69A', isTime: true },
+        { key: 'caffeine_intake', name: 'Caffeine Intake', max: 20, unit: 'cups', color: '#8B4513', isTime: false },
+        { key: 'exercise_frequency', name: 'Exercise Frequency', max: 7, unit: 'days/wk', color: '#4CAF50', isTime: false },
+        { key: 'screen_time', name: 'Screen Time', max: 300, unit: 'min', color: '#722F37', isTime: false },
+        { key: 'steps_per_day', name: 'Steps Per Day', max: 50000, unit: 'steps', color: '#0288D1', isTime: false },
+        { key: 'age', name: 'Age', max: 120, unit: 'yrs', color: '#8E24AA', isTime: false }
+    ];
+
+    let modalInputChart = null;
+    let modalOutputChart = null;
+
+    function parseTimeHours(val) {
+        if (typeof val !== 'string' || !val.includes(':')) return Number(val) || 0;
+        const [h, m] = val.split(':').map(Number);
+        return (isNaN(h) || isNaN(m)) ? 0 : h + m / 60;
+    }
+
+    function openRecordModal(record) {
+        const modal = document.getElementById('historyChartModal');
+        document.getElementById('modalChartTitle').textContent = `Stress Prediction: ${record.stress_level}`;
+        document.getElementById('modalChartSubtitle').textContent = `Recorded on ${record.created_at}`;
+
+        const items = INPUT_META.map(meta => {
+            const raw = record.input_data ? record.input_data[meta.key] : 0;
+            let num = 0;
+            let displayVal = '0';
+            if (meta.isTime) {
+                num = parseTimeHours(raw);
+                displayVal = raw ? `${raw} (${num.toFixed(1)}h)` : '00:00 (0h)';
+            } else {
+                num = Math.max(0, Number(raw) || 0);
+                const fmt = Number.isInteger(num) ? num.toLocaleString() : num.toFixed(1);
+                displayVal = `${fmt} ${meta.unit}`;
+            }
+            return { ...meta, displayVal, normalized: Math.min(num / meta.max, 1) };
+        });
+
+        const totalNorm = items.reduce((a, b) => a + b.normalized, 0);
+        const inputRows = items.map(it => ({ ...it, percent: totalNorm > 0 ? (it.normalized / totalNorm) * 100 : 0 }));
+        const activeInputs = inputRows.filter(r => r.percent > 0);
+        renderBreakdownList('modalInputBreakdown', inputRows);
+
+        const probs = record.probabilities || {};
+        const plan = record.improvement_plan || { items: [], changed_count: 0 };
+        const outputRows = (plan.items || []).map(item => ({
+            name: item.name,
+            color: item.color,
+            percent: Number(item.percent || 0),
+            changed: Boolean(item.changed),
+            deltaText: item.delta_display,
+            afterDisplay: item.after_display,
+            displayVal: item.changed
+                ? `${item.before_display} → ${item.after_display}`
+                : item.after_display
+        }));
+        const activeOutputRows = outputRows.filter(r => r.percent > 0);
+        renderBreakdownList('modalOutputBreakdown', outputRows);
+        const conf = probs[record.stress_level] !== undefined ? ` (${Number(probs[record.stress_level]).toFixed(1)}% confidence)` : '';
+        document.getElementById('modalOutputSubtitle').textContent =
+            `Predicted Outcome: ${record.stress_level} Stress${conf} • ${plan.changed_count} parameter${plan.changed_count === 1 ? '' : 's'} to improve for Low Stress balance`;
+
+        if (modalInputChart) modalInputChart.destroy();
+        if (modalOutputChart) modalOutputChart.destroy();
+
+        modal.classList.add('open');
+
+        if (typeof Chart !== 'undefined') {
+            modalInputChart = new Chart(document.getElementById('modalInputChart').getContext('2d'), {
+                type: 'pie',
+                data: {
+                    labels: activeInputs.map(r => r.name),
+                    datasets: [{ data: activeInputs.map(r => Number(r.percent.toFixed(1))), backgroundColor: activeInputs.map(r => r.color), borderColor: '#FFFFFF', borderWidth: 2 }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { callbacks: { label: (ctx) => { const r = activeInputs[ctx.dataIndex]; return r ? `${r.name}: ${r.displayVal} (${r.percent.toFixed(1)}%)` : ''; } } },
+                        datalabels: { color: '#FFFFFF', font: { weight: 'bold', size: 11 }, textStrokeColor: 'rgba(0,0,0,0.35)', textStrokeWidth: 2, display: 'auto', formatter: (v, ctx) => { const r = activeInputs[ctx.dataIndex]; return (!r || v < 6) ? '' : `${r.name}\n${r.displayVal} (${v.toFixed(1)}%)`; } }
+                    }
+                }
+            });
+
+            modalOutputChart = new Chart(document.getElementById('modalOutputChart').getContext('2d'), {
+                type: 'pie',
+                data: {
+                    labels: activeOutputRows.map(r => r.name),
+                    datasets: [{ data: activeOutputRows.map(r => r.percent), backgroundColor: activeOutputRows.map(r => r.color), borderColor: '#FFFFFF', borderWidth: 2 }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { callbacks: { label: (ctx) => { const r = activeOutputRows[ctx.dataIndex]; return r ? `${r.name}: ${r.displayVal} [${r.deltaText}] (${r.percent.toFixed(1)}%)` : ''; } } },
+                        datalabels: { color: '#FFFFFF', font: { weight: 'bold', size: 11 }, textStrokeColor: 'rgba(0,0,0,0.35)', textStrokeWidth: 2, display: 'auto', formatter: (v, ctx) => { const r = activeOutputRows[ctx.dataIndex]; return (!r || v < 6) ? '' : `${r.name}\n${r.afterDisplay} (${v.toFixed(1)}%)`; } }
+                    }
+                }
+            });
+        }
+    }
+
+    document.querySelectorAll('.view-history-charts-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-pred-id');
+            const rec = HISTORY_RECORDS.find(r => r.id === id);
+            if (rec) openRecordModal(rec);
+        });
+    });
+
+    const modalEl = document.getElementById('historyChartModal');
+    const closeBtn = document.getElementById('closeHistoryChartModal');
+    if (closeBtn && modalEl) {
+        closeBtn.addEventListener('click', () => modalEl.classList.remove('open'));
+        modalEl.addEventListener('click', (e) => {
+            if (e.target === modalEl) modalEl.classList.remove('open');
+        });
+    }
+</script>
+{% endblock %}
